@@ -9,6 +9,7 @@ const FOOD_DATA = {
     { name: '全麦馒头 (1 个)', kcal: 140 },
     { name: '燕麦粥 (一碗)', kcal: 150 },
     { name: '荞麦面 (一碗)', kcal: 200 },
+    { name: '馒头 (1 个)', kcal: 220 },
   ],
   '食堂肉类': [
     { name: '白水煮蛋 (1 个)', kcal: 78 },
@@ -79,6 +80,7 @@ const FOOD_DATA = {
     { name: '低脂牛奶 (250ml)', kcal: 120 },
     { name: '无糖酸奶 (100g)', kcal: 60 },
     { name: '脱脂奶粉 (30g)', kcal: 110 },
+    { name: '奶茶 (中杯无糖)', kcal: 150 },
   ],
   '肯德基 (偶尔吃)': [
     { name: '原味鸡 (1 块)', kcal: 280 },
@@ -89,6 +91,7 @@ const FOOD_DATA = {
     { name: '玉米 (1 根)', kcal: 110 },
     { name: '蔬菜沙拉 (1 份)', kcal: 90 },
     { name: '奥尔良烤翅 (1 个)', kcal: 100 },
+    { name: '汉堡 (1 个)', kcal: 460 },
   ],
 };
 

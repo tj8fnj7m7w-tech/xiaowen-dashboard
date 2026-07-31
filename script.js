@@ -18,6 +18,7 @@ const STATE = {
   ],
   // 饮水打卡
   water: 0,
+  waterCells: [], // 已打卡水杯的索引（0-9）
   // 今日饮食
   meals: { breakfast: [], snack1: [], lunch: [], snack2: [], dinner: [] },
   // 当前添加食物的餐次
@@ -33,6 +34,55 @@ const STATE = {
     { time: '23:00 前', task: '入睡', tip: '睡不够更容易胖', done: false },
   ],
 };
+
+// ===== localStorage 持久化 =====
+const STORAGE_KEY = 'xiaowen_dashboard_v1';
+
+// 从 localStorage 加载已保存的数据（覆盖默认值）
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const data = JSON.parse(saved);
+      // 只覆盖可变数据，保留默认配置（user/period 等基础信息不覆盖）
+      if (data.trainingType) STATE.trainingType = data.trainingType;
+      if (data.weights) STATE.weights = data.weights;
+      if (data.water !== undefined) STATE.water = data.water;
+      if (data.meals) STATE.meals = data.meals;
+      if (data.todos) STATE.todos = data.todos;
+      if (data.waterCells) STATE.waterCells = data.waterCells; // 记录哪些水杯已打卡
+      console.log('[工作台] 已加载本地数据');
+    }
+  } catch (e) {
+    console.warn('[工作台] 加载本地数据失败:', e);
+  }
+}
+
+// 保存到 localStorage
+function saveState() {
+  try {
+    const data = {
+      trainingType: STATE.trainingType,
+      weights: STATE.weights,
+      water: STATE.water,
+      meals: STATE.meals,
+      todos: STATE.todos,
+      waterCells: Array.from(document.querySelectorAll('.water-cell.done')).map(c => parseInt(c.querySelector('.num').textContent) - 1),
+      savedAt: new Date().toISOString(),
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch (e) {
+    console.warn('[工作台] 保存失败:', e);
+  }
+}
+
+// 自动保存：监听所有状态变化
+function autoSave() {
+  saveState();
+}
+
+// 页面关闭前保存
+window.addEventListener('beforeunload', saveState);
 
 // ===== 页面切换 =====
 document.querySelectorAll('.nav-item').forEach(item => {
@@ -66,6 +116,7 @@ function initWaterGrid() {
 
 function updateWaterCount() {
   STATE.water = document.querySelectorAll('.water-cell.done').length;
+  autoSave();
 }
 
 // ===== 食物卡路里库渲染 =====
@@ -149,6 +200,7 @@ function initFoodModal() {
     const food = { name: item.dataset.name, kcal: parseInt(item.dataset.kcal) };
     STATE.meals[STATE.addingMeal].push(food);
     renderMeals();
+    autoSave();
     modal.classList.remove('show');
     STATE.addingMeal = null;
   });
@@ -207,6 +259,7 @@ document.addEventListener('click', e => {
     const idx = parseInt(e.target.dataset.idx);
     STATE.meals[meal].splice(idx, 1);
     renderMeals();
+    autoSave();
   }
 });
 
@@ -378,6 +431,7 @@ function initWeightAdd() {
     initWeightChart();
     renderWeightTable();
     updateHeroWeight();
+    autoSave();
   });
 }
 
@@ -495,6 +549,7 @@ function renderTodos() {
     cb.addEventListener('change', () => {
       STATE.todos[i].done = cb.checked;
       updateTodoCount();
+      autoSave();
     });
   });
   // 绑定删除
@@ -504,6 +559,7 @@ function renderTodos() {
       const idx = parseInt(btn.dataset.idx);
       STATE.todos.splice(idx, 1);
       renderTodos();
+      autoSave();
     });
   });
   // 绑定编辑
@@ -520,6 +576,7 @@ function renderTodos() {
       if (newTip === null) return;
       STATE.todos[idx] = { time: newTime, task: newTask, tip: newTip, done: t.done };
       renderTodos();
+      autoSave();
     });
   });
   updateTodoCount();
@@ -550,6 +607,7 @@ function renderTrainingTypes() {
       STATE.trainingType = card.dataset.key;
       renderTrainingTypes();
       updateRecommendedKcal();
+      autoSave();
     });
   });
 }
@@ -566,6 +624,9 @@ function updateRecommendedKcal() {
 
 // ===== 初始化 =====
 function init() {
+  // 先加载本地保存的数据（必须在任何渲染前执行）
+  loadState();
+
   // 设置今日日期
   document.getElementById('todayDate').textContent = STATE.currentDate;
   document.getElementById('studyDate').textContent = STATE.currentDate;
@@ -578,6 +639,13 @@ function init() {
 
   renderTodos();
   initWaterGrid();
+  // 恢复饮水打卡状态（在 initWaterGrid 之后）
+  if (STATE.waterCells && Array.isArray(STATE.waterCells)) {
+    document.querySelectorAll('.water-cell').forEach((cell, i) => {
+      if (STATE.waterCells.includes(i)) cell.classList.add('done');
+    });
+    updateWaterCount();
+  }
   initFoodLibrary();
   initFoodModal();
   initWeightChart();

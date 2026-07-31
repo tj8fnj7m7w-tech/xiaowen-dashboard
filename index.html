@@ -756,6 +756,7 @@ const FOOD_DATA = {
     { name: '全麦馒头 (1 个)', kcal: 140 },
     { name: '燕麦粥 (一碗)', kcal: 150 },
     { name: '荞麦面 (一碗)', kcal: 200 },
+    { name: '馒头 (1 个)', kcal: 220 },
   ],
   '食堂肉类': [
     { name: '白水煮蛋 (1 个)', kcal: 78 },
@@ -826,6 +827,7 @@ const FOOD_DATA = {
     { name: '低脂牛奶 (250ml)', kcal: 120 },
     { name: '无糖酸奶 (100g)', kcal: 60 },
     { name: '脱脂奶粉 (30g)', kcal: 110 },
+    { name: '奶茶 (中杯无糖)', kcal: 150 },
   ],
   '肯德基 (偶尔吃)': [
     { name: '原味鸡 (1 块)', kcal: 280 },
@@ -836,6 +838,7 @@ const FOOD_DATA = {
     { name: '玉米 (1 根)', kcal: 110 },
     { name: '蔬菜沙拉 (1 份)', kcal: 90 },
     { name: '奥尔良烤翅 (1 个)', kcal: 100 },
+    { name: '汉堡 (1 个)', kcal: 460 },
   ],
 };
 
@@ -896,7 +899,6 @@ function getPeriodPhase(lastDate, cycleDays) {
   if (daysSince <= 13) return { name: '排卵期', emoji: '🌕', key: 'ovulation' };
   return { name: '黄体期', emoji: '🌖', key: 'luteal' };
 }
-
 </script>
 <script>
 // ===== 全局状态 =====
@@ -919,6 +921,7 @@ const STATE = {
   ],
   // 饮水打卡
   water: 0,
+  waterCells: [], // 已打卡水杯的索引（0-9）
   // 今日饮食
   meals: { breakfast: [], snack1: [], lunch: [], snack2: [], dinner: [] },
   // 当前添加食物的餐次
@@ -934,6 +937,55 @@ const STATE = {
     { time: '23:00 前', task: '入睡', tip: '睡不够更容易胖', done: false },
   ],
 };
+
+// ===== localStorage 持久化 =====
+const STORAGE_KEY = 'xiaowen_dashboard_v1';
+
+// 从 localStorage 加载已保存的数据（覆盖默认值）
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const data = JSON.parse(saved);
+      // 只覆盖可变数据，保留默认配置（user/period 等基础信息不覆盖）
+      if (data.trainingType) STATE.trainingType = data.trainingType;
+      if (data.weights) STATE.weights = data.weights;
+      if (data.water !== undefined) STATE.water = data.water;
+      if (data.meals) STATE.meals = data.meals;
+      if (data.todos) STATE.todos = data.todos;
+      if (data.waterCells) STATE.waterCells = data.waterCells; // 记录哪些水杯已打卡
+      console.log('[工作台] 已加载本地数据');
+    }
+  } catch (e) {
+    console.warn('[工作台] 加载本地数据失败:', e);
+  }
+}
+
+// 保存到 localStorage
+function saveState() {
+  try {
+    const data = {
+      trainingType: STATE.trainingType,
+      weights: STATE.weights,
+      water: STATE.water,
+      meals: STATE.meals,
+      todos: STATE.todos,
+      waterCells: Array.from(document.querySelectorAll('.water-cell.done')).map(c => parseInt(c.querySelector('.num').textContent) - 1),
+      savedAt: new Date().toISOString(),
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch (e) {
+    console.warn('[工作台] 保存失败:', e);
+  }
+}
+
+// 自动保存：监听所有状态变化
+function autoSave() {
+  saveState();
+}
+
+// 页面关闭前保存
+window.addEventListener('beforeunload', saveState);
 
 // ===== 页面切换 =====
 document.querySelectorAll('.nav-item').forEach(item => {
@@ -967,6 +1019,7 @@ function initWaterGrid() {
 
 function updateWaterCount() {
   STATE.water = document.querySelectorAll('.water-cell.done').length;
+  autoSave();
 }
 
 // ===== 食物卡路里库渲染 =====
@@ -1050,6 +1103,7 @@ function initFoodModal() {
     const food = { name: item.dataset.name, kcal: parseInt(item.dataset.kcal) };
     STATE.meals[STATE.addingMeal].push(food);
     renderMeals();
+    autoSave();
     modal.classList.remove('show');
     STATE.addingMeal = null;
   });
@@ -1108,6 +1162,7 @@ document.addEventListener('click', e => {
     const idx = parseInt(e.target.dataset.idx);
     STATE.meals[meal].splice(idx, 1);
     renderMeals();
+    autoSave();
   }
 });
 
@@ -1156,7 +1211,7 @@ function initWeightChart() {
   }
 
   // 目标线
-  const targetY = getY(98);
+  const targetY = getY(95);
   ctx.strokeStyle = '#ff6090';
   ctx.lineWidth = 1.5;
   ctx.setLineDash([4, 4]);
@@ -1168,7 +1223,7 @@ function initWeightChart() {
   ctx.fillStyle = '#ff6090';
   ctx.font = '10px sans-serif';
   ctx.textAlign = 'right';
-  ctx.fillText('目标 98斤', w - padding.right, targetY - 4);
+  ctx.fillText('目标 95斤', w - padding.right, targetY - 4);
 
   // Y 轴标签
   ctx.fillStyle = '#999';
@@ -1279,6 +1334,7 @@ function initWeightAdd() {
     initWeightChart();
     renderWeightTable();
     updateHeroWeight();
+    autoSave();
   });
 }
 
@@ -1396,6 +1452,7 @@ function renderTodos() {
     cb.addEventListener('change', () => {
       STATE.todos[i].done = cb.checked;
       updateTodoCount();
+      autoSave();
     });
   });
   // 绑定删除
@@ -1405,6 +1462,7 @@ function renderTodos() {
       const idx = parseInt(btn.dataset.idx);
       STATE.todos.splice(idx, 1);
       renderTodos();
+      autoSave();
     });
   });
   // 绑定编辑
@@ -1421,6 +1479,7 @@ function renderTodos() {
       if (newTip === null) return;
       STATE.todos[idx] = { time: newTime, task: newTask, tip: newTip, done: t.done };
       renderTodos();
+      autoSave();
     });
   });
   updateTodoCount();
@@ -1451,6 +1510,7 @@ function renderTrainingTypes() {
       STATE.trainingType = card.dataset.key;
       renderTrainingTypes();
       updateRecommendedKcal();
+      autoSave();
     });
   });
 }
@@ -1467,6 +1527,9 @@ function updateRecommendedKcal() {
 
 // ===== 初始化 =====
 function init() {
+  // 先加载本地保存的数据（必须在任何渲染前执行）
+  loadState();
+
   // 设置今日日期
   document.getElementById('todayDate').textContent = STATE.currentDate;
   document.getElementById('studyDate').textContent = STATE.currentDate;
@@ -1479,6 +1542,13 @@ function init() {
 
   renderTodos();
   initWaterGrid();
+  // 恢复饮水打卡状态（在 initWaterGrid 之后）
+  if (STATE.waterCells && Array.isArray(STATE.waterCells)) {
+    document.querySelectorAll('.water-cell').forEach((cell, i) => {
+      if (STATE.waterCells.includes(i)) cell.classList.add('done');
+    });
+    updateWaterCount();
+  }
   initFoodLibrary();
   initFoodModal();
   initWeightChart();
@@ -1504,7 +1574,6 @@ function init() {
 }
 
 init();
-
 </script>
 </body>
 </html>
