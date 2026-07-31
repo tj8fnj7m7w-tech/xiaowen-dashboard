@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>小雯大王减脂工作台</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- 左侧类目菜单 -->
+  <aside class="sidebar">
+    <div class="user-avatar">
+      <div class="avatar-circle">🐰</div>
+      <div class="user-name">小雯<br>工作台</div>
+    </div>
+
+    <nav class="nav-list">
+      <a class="nav-item active" data-page="overview">
+        <div class="nav-icon">📊</div>
+        <span>总览</span>
+      </a>
+      <a class="nav-item" data-page="today">
+        <div class="nav-icon">✅</div>
+        <span>今日</span>
+      </a>
+      <a class="nav-item" data-page="exercise">
+        <div class="nav-icon">🏃‍♀️</div>
+        <span>运动</span>
+      </a>
+      <a class="nav-item" data-page="diet">
+        <div class="nav-icon">🥗</div>
+        <span>饮食</span>
+      </a>
+      <a class="nav-item" data-page="period">
+        <div class="nav-icon">🌸</div>
+        <span>经期</span>
+      </a>
+      <a class="nav-item" data-page="weight">
+        <div class="nav-icon">📉</div>
+        <span>体重</span>
+      </a>
+      <a class="nav-item" data-page="mindset">
+        <div class="nav-icon">💡</div>
+        <span>心法</span>
+      </a>
+      <a class="nav-item" data-page="study">
+        <div class="nav-icon">📚</div>
+        <span>学习</span>
+      </a>
+    </nav>
+  </aside>
+
+  <!-- 右侧内容区 -->
+  <main class="content">
+
+    <!-- 总览页 -->
+    <section class="page active" id="page-overview">
+      <div class="hero-card">
+        <div class="hero-title">
+          <span class="hero-emoji">🐰</span>
+          <h1>小雯大王的减脂工作台</h1>
+        </div>
+        <div class="hero-meta">女生 · 19 岁 · 163cm · 目标 95 斤 · 减脂启动第 1 天</div>
+
+        <div class="hero-weight">
+          <div class="hero-weight-main">
+            <span class="big-weight">113</span><span class="unit">斤</span>
+          </div>
+          <div class="hero-weight-side">
+            <div>已减 <b>0</b> 斤</div>
+            <div>目标差 <b>15</b> 斤</div>
+            <div>BMI <b>21.3</b></div>
+            <div>体脂率 <b>25%</b></div>
+            <div>推荐摄入 <b id="heroKcal">—</b> 大卡</div>
+          </div>
+        </div>
+
+        <div class="hero-progress">
+          <div class="bar"><div class="bar-fill" style="width:0%"></div></div>
+          <div class="bar-text">7.31 起 → 10.15 截止（两个半月）<b>1</b> 天</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🌸 月经周期预测</div>
+        <div class="kv-list">
+          <div class="kv"><span>上次：</span><b class="hot">7.22–7.27</b></div>
+          <div class="kv"><span>下次预测：</span><b class="hot">8月21日</b>（约 21 天后）</div>
+          <div class="kv"><span>周期：</span><b class="hot">30 天</b></div>
+          <div class="kv"><span>当前：</span><span class="pill pink">卵泡期（黄金减脂期）</span></div>
+        </div>
+      </div>
+
+      <div class="card highlight-yellow">
+        <div class="card-title">🦶 今日泡脚提醒</div>
+        <p>建议时间：<b>20:30–21:00</b>（睡前 1.5–2 小时）<br>
+        水温 <b>40–45℃</b>，泡 <b>15–20 分钟</b>，微微出汗即可。经期前 3 天暂停。<br>
+        <span class="gray">本周一、周四 20:00 泡脚 + 面膜</span></p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📋 今日速览</div>
+        <ul class="quick-list" id="quickList">
+          <li><span class="dot"></span>喝够 2000ml 水 <span class="gray">（17:00 前喝完，20:00 后不喝）</span></li>
+          <li><span class="dot"></span>步数 6000+ <span class="gray">（上课碎片化走）</span></li>
+          <li><span class="dot"></span>运动 30–45 分钟 <span class="gray">（健身房 / 帕梅拉）</span></li>
+          <li><span class="dot"></span>09:00 早餐：全蛋白 <span class="gray">（鸡蛋+牛奶+粗粮）</span></li>
+          <li><span class="dot"></span>11:50–12:30 午餐：200g 蔬菜+200g 蛋白+100g 碳水</li>
+          <li><span class="dot"></span>18:00 前 晚餐：蛋白+蔬菜，7 分饱</li>
+          <li><span class="dot"></span>23:00 前 入睡 <span class="gray">（睡不够更容易胖）</span></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-title">💪 今日学习打卡</div>
+        <ul class="quick-list" id="studyToday">
+          <li><span class="dot blue"></span>14:00–16:00 高数刷题 <span class="quote">「不积跬步无以至千里」</span></li>
+          <li><span class="dot blue"></span>19:30–21:00 英语阅读 <span class="quote">「今日不努力，明日泪两行」</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 今日行动清单 -->
+    <section class="page" id="page-today">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">📋 今日行动清单</div>
+          <div class="counter-pill"><span id="doneCount">0</span>/7 完成</div>
+        </div>
+        <ul class="todo-list" id="todoList">
+          <!-- 由 JS 动态渲染 -->
+        </ul>
+        <div class="todo-add-row">
+          <input id="newTodoTime" placeholder="时间" style="width:70px;flex:none;">
+          <input id="newTodoTask" placeholder="任务内容">
+          <button class="record-btn" id="addTodoBtn">+ 添加</button>
+        </div>
+      </div>
+
+      <!-- 训练日类型选择 -->
+      <div class="card">
+        <div class="card-title">⚡ 今日训练类型（点击切换，热量自动调整）</div>
+        <div class="training-type-list" id="trainingTypeSelector"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">💧 饮水打卡（10 杯 = 2000ml）</div>
+        <p class="gray">17:00 之后禁止饮水，避免夜间水肿</p>
+        <div class="water-grid" id="waterGrid"></div>
+      </div>
+
+      <div class="card highlight-yellow">
+        <div class="card-title">🦶 今日泡脚 + 面膜</div>
+        <p>今天 <b>周一</b>，是本周第一次泡脚日<br>
+        时间：<b>20:00</b>，水温 <b>40–45℃</b>，时长 <b>15–20 分钟</b><br>
+        贴面膜推荐：<b>补水/修复类</b>，泡完敷一片吸收翻倍 ✨</p>
+      </div>
+    </section>
+
+    <!-- 运动页 -->
+    <section class="page" id="page-exercise">
+      <div class="card">
+        <div class="card-title">🏃‍♀️ 运动方案</div>
+        <ul class="bullet-list">
+          <li><b>运动窗口：</b>早起 7:30 或 傍晚 17:00 二选一</li>
+          <li><b>热身强制：</b>八段锦 / 动态拉伸 5 分钟先上</li>
+          <li><b>日常基础：</b>每日步数 6000+，碎片化完成</li>
+          <li><b>自律原则：</b>允许偷懒，但不允许连续两天不运动</li>
+          <li><b>膝盖友好：</b>爬坡 12-15 坡度 4.5 速，保护膝关节</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🗓 本周健身房课表</div>
+        <div class="week-grid">
+          <div class="day-cell"><div class="d">周一</div><div class="t">肩背</div></div>
+          <div class="day-cell hot"><div class="d">周二</div><div class="t">有氧爬坡 30min</div></div>
+          <div class="day-cell"><div class="d">周三</div><div class="t">臀腿</div></div>
+          <div class="day-cell"><div class="d">周四</div><div class="t">有氧爬坡 30min</div></div>
+          <div class="day-cell"><div class="d">周五</div><div class="t">肩背</div></div>
+          <div class="day-cell"><div class="d">周六</div><div class="t">臀腿</div></div>
+          <div class="day-cell rest"><div class="d">周日</div><div class="t">休息 / 散步</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🎯 运动项目库</div>
+        <div class="proj-grid">
+          <div class="proj"><div class="emoji">⛰️</div><div class="pname">有氧爬坡</div><div class="ptag">燃脂首选</div></div>
+          <div class="proj"><div class="emoji">🏋️‍♀️</div><div class="pname">肩背动作</div><div class="ptag">改善体态</div></div>
+          <div class="proj"><div class="emoji">🦵</div><div class="pname">臀腿训练</div><div class="ptag">塑造曲线</div></div>
+          <div class="proj"><div class="emoji">⏳</div><div class="pname">沙漏 3.0</div><div class="ptag">腰腹塑形</div></div>
+          <div class="proj"><div class="emoji">💪</div><div class="pname">5 分钟瘦手臂</div><div class="ptag">告别拜拜肉</div></div>
+          <div class="proj"><div class="emoji">🔥</div><div class="pname">帕梅拉瘦肚子 1</div><div class="ptag">核心燃脂</div></div>
+          <div class="proj"><div class="emoji">🔥</div><div class="pname">帕梅拉瘦肚子 2</div><div class="ptag">深度燃脂</div></div>
+          <div class="proj"><div class="emoji">🧘‍♀️</div><div class="pname">拉伸放松</div><div class="ptag">睡前必做</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 饮食页 -->
+    <section class="page" id="page-diet">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">🥗 今日饮食记录</div>
+          <div class="date-text" id="todayDate">2026-07-31</div>
+        </div>
+        <div class="kcal-cards">
+          <div class="kcal pink">
+            <div class="kv-num">1438</div>
+            <div class="kv-lab">推荐摄入（大卡）</div>
+          </div>
+          <div class="kcal green">
+            <div class="kv-num" id="kcalIn">0</div>
+            <div class="kv-lab">已摄入（大卡）</div>
+          </div>
+          <div class="kcal yellow">
+            <div class="kv-num" id="kcalLeft">1438</div>
+            <div class="kv-lab">还能吃（大卡）</div>
+          </div>
+        </div>
+        <div class="bar tall"><div class="bar-fill green" id="kcalBar" style="width:0%"></div></div>
+        <p class="center gray">每日最低 ≥ 1200 大卡，保护月经和代谢</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🍱 一日餐次</div>
+
+        <div class="meal-block">
+          <div class="meal-head">
+            <span class="meal-time">09:00</span>
+            <span class="meal-name">早餐</span>
+            <span class="meal-kcal" id="kcal-breakfast">0kcal</span>
+          </div>
+          <div class="food-list" id="food-breakfast"></div>
+          <button class="add-btn" data-meal="breakfast">+ 添加食物</button>
+        </div>
+
+        <div class="meal-block">
+          <div class="meal-head">
+            <span class="meal-time">10:30</span>
+            <span class="meal-name">上午加餐</span>
+            <span class="meal-kcal" id="kcal-snack1">0kcal</span>
+          </div>
+          <div class="food-list" id="food-snack1"></div>
+          <button class="add-btn" data-meal="snack1">+ 添加食物</button>
+        </div>
+
+        <div class="meal-block">
+          <div class="meal-head">
+            <span class="meal-time">11:50–12:30</span>
+            <span class="meal-name">午餐</span>
+            <span class="meal-kcal" id="kcal-lunch">0kcal</span>
+          </div>
+          <div class="food-list" id="food-lunch"></div>
+          <button class="add-btn" data-meal="lunch">+ 添加食物</button>
+        </div>
+
+        <div class="meal-block">
+          <div class="meal-head">
+            <span class="meal-time">15:30</span>
+            <span class="meal-name">下午加餐</span>
+            <span class="meal-kcal" id="kcal-snack2">0kcal</span>
+          </div>
+          <div class="food-list" id="food-snack2"></div>
+          <button class="add-btn" data-meal="snack2">+ 添加食物</button>
+        </div>
+
+        <div class="meal-block">
+          <div class="meal-head">
+            <span class="meal-time">18:00前</span>
+            <span class="meal-name">晚餐</span>
+            <span class="meal-kcal" id="kcal-dinner">0kcal</span>
+          </div>
+          <div class="food-list" id="food-dinner"></div>
+          <button class="add-btn" data-meal="dinner">+ 添加食物</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🚫 饮食红线</div>
+        <div class="tag-row">
+          <span class="tag red">禁止宵夜</span>
+          <span class="tag orange">少喝奶茶</span>
+          <span class="tag green">拒绝甜饮料</span>
+          <span class="tag blue">周末 1 顿快乐餐</span>
+          <span class="tag purple">摄入 ≥ 1200 大卡</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🍽 食物卡路里速查（学校食堂+家常菜）</div>
+        <div class="food-tabs" id="foodTabs"></div>
+        <div class="food-search">
+          <input id="foodSearch" placeholder="搜索食物…">
+        </div>
+        <div class="food-grid" id="foodGrid"></div>
+      </div>
+    </section>
+
+    <!-- 经期页 -->
+    <section class="page" id="page-period">
+      <div class="card">
+        <div class="card-title">🌸 月经周期详情</div>
+        <div class="kv-list">
+          <div class="kv"><span>历史经期：</span><b>7.22–7.27</b>（已结束）</div>
+          <div class="kv"><span>下次预测：</span><b class="hot">8月21日</b>（约 21 天后）</div>
+          <div class="kv"><span>生理周期：</span><b>30 天</b></div>
+          <div class="kv"><span>当前阶段：</span><span class="pill pink">卵泡期（第 4 天）</span></div>
+          <div class="kv"><span>距离排卵：</span><b>约 13 天</b></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📅 周期四阶段</div>
+        <div class="phase-list">
+          <div class="phase done">
+            <div class="ph-name">🌑 月经期</div>
+            <div class="ph-time">7.22 – 7.27</div>
+            <div class="ph-tip">保暖休息，戒生冷，禁剧烈运动</div>
+          </div>
+          <div class="phase current">
+            <div class="ph-name">🌒 卵泡期 <span class="badge">当前</span></div>
+            <div class="ph-time">7.28 – 8.4</div>
+            <div class="ph-tip">✨ 黄金减脂期！代谢高，可加运动量</div>
+          </div>
+          <div class="phase">
+            <div class="ph-name">🌕 排卵期</div>
+            <div class="ph-time">8.5 – 8.9</div>
+            <div class="ph-tip">食欲可能下降，注意补铁蛋白</div>
+          </div>
+          <div class="phase">
+            <div class="ph-name">🌖 黄体期</div>
+            <div class="ph-time">8.10 – 8.20</div>
+            <div class="ph-tip">易水肿情绪波动，少盐少糖</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card highlight-pink">
+        <div class="card-title">🥗 当前阶段（卵泡期）饮食建议</div>
+        <ul class="bullet-list">
+          <li><b>碳水：</b>可适量增加粗粮，糙米/玉米/燕麦</li>
+          <li><b>蛋白：</b>鸡胸/鱼/虾/蛋，每天 ≥ 100g</li>
+          <li><b>蔬果：</b>多吃西兰花、番茄、苹果、蓝莓</li>
+          <li><b>运动：</b>高强度友好，爬坡/力量都可上</li>
+          <li><b>少吃：</b>油炸、奶茶、高糖零食</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 体重页 -->
+    <section class="page" id="page-weight">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">📉 体重趋势</div>
+          <button class="export-btn">⬇ 导出记录</button>
+        </div>
+        <canvas id="weightChart" width="640" height="240"></canvas>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📅 体重历史记录（最新 → 7.31）</div>
+        <table class="weight-table" id="weightTable">
+          <thead>
+            <tr><th>日期</th><th>kg</th><th>斤</th><th>变化</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div class="weight-input-row">
+          <input type="date" id="wDate">
+          <input type="number" id="wValue" placeholder="体重(斤)" step="0.1">
+          <button class="record-btn" id="addWeightBtn">记录</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 心法页 -->
+    <section class="page" id="page-mindset">
+      <div class="card">
+        <div class="card-title">💡 减脂心法</div>
+        <ul class="bullet-list">
+          <li><b>允许偷懒：</b>漏一天没事，第二天必须补。打卡只给自己看，别骗自己。</li>
+          <li><b>不戒美食：</b>靠"体积吃饱+蛋白质优先+周末 1 顿快乐餐"</li>
+          <li><b>7 分原则：</b>每餐 7 分饱，晚餐 6 分，留 3 分余地给胃</li>
+          <li><b>先吃菜肉：</b>后吃主食，自然少吃米饭</li>
+          <li><b>胃口不稳：</b>食欲差就少食多餐，别硬撑也别饿着</li>
+        </ul>
+      </div>
+
+      <div class="card highlight-pink">
+        <div class="card-title">🌟 每日一句</div>
+        <p class="quote-big" id="dailyQuote">你今天做的每一件小事，都在塑造明天的你。</p>
+        <button class="add-btn" id="newQuoteBtn">换一句 ✨</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📒 我的激励清单（可编辑）</div>
+        <ul class="todo-list" id="motivList">
+          <li><label><input type="checkbox"><span class="box"></span><div><div class="t1">穿进 S 码</div><div class="t2">不是为了别人，是为了自己开心</div></div></label></li>
+          <li><label><input type="checkbox"><span class="box"></span><div><div class="t1">体态轻盈不累</div><div class="t2">上 5 楼不喘</div></div></label></li>
+          <li><label><input type="checkbox"><span class="box"></span><div><div class="t1">养出易瘦体质</div><div class="t2">稳定代谢，不易反弹</div></div></label></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 学习页 -->
+    <section class="page" id="page-study">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">📚 今日学习任务</div>
+          <span class="date-text" id="studyDate"></span>
+        </div>
+        <ul class="todo-list" id="studyList">
+          <li><label><input type="checkbox"><span class="box blue"></span><div><div class="t1"><b>08:00–08:30</b> 背英语单词 50 个</div><div class="t2 quote">「语言是工具，越早掌握越自由」</div></div></label></li>
+          <li><label><input type="checkbox"><span class="box blue"></span><div><div class="t1"><b>14:00–16:00</b> 高数刷题（极限与连续）</div><div class="t2 quote">「不积跬步无以至千里」</div></div></label></li>
+          <li><label><input type="checkbox"><span class="box blue"></span><div><div class="t1"><b>19:30–21:00</b> 英语阅读 2 篇</div><div class="t2 quote">「读不懂的句子拆三遍，单词本会感谢你」</div></div></label></li>
+          <li><label><input type="checkbox"><span class="box blue"></span><div><div class="t1"><b>21:30–22:00</b> 复盘今日所学</div><div class="t2 quote">「今日事今日毕，明日自会有惊喜」</div></div></label></li>
+        </ul>
+        <div class="weight-input-row">
+          <input id="newStudyTime" placeholder="时间 如 14:00-15:00">
+          <input id="newStudyTask" placeholder="学习任务">
+          <button class="record-btn" id="addStudyBtn">添加</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📆 本周学习概览</div>
+        <div class="week-grid">
+          <div class="day-cell"><div class="d">周一</div><div class="t">高数+英语</div></div>
+          <div class="day-cell hot"><div class="d">周二</div><div class="t">专业课</div></div>
+          <div class="day-cell"><div class="d">周三</div><div class="t">高数+阅读</div></div>
+          <div class="day-cell"><div class="d">周四</div><div class="t">英语+复盘</div></div>
+          <div class="day-cell"><div class="d">周五</div><div class="t">专业课</div></div>
+          <div class="day-cell"><div class="d">周六</div><div class="t">复习</div></div>
+          <div class="day-cell rest"><div class="d">周日</div><div class="t">休息 / 整理</div></div>
+        </div>
+      </div>
+
+      <div class="card highlight-pink">
+        <div class="card-title">💎 学习激励语</div>
+        <ul class="bullet-list">
+          <li>「学如逆水行舟，不进则退」</li>
+          <li>「今日不努力，明日泪两行」</li>
+          <li>「别人在努力，你躺平就是退步」</li>
+          <li>「不积跬步无以至千里」</li>
+          <li>「你吃的苦会照亮未来的路」</li>
+          <li>「把注意力放回自己身上」</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- 添加食物弹窗 -->
+<div class="modal" id="foodModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-title">添加食物</div>
+      <span class="modal-close" id="modalClose">×</span>
+    </div>
+    <div class="modal-body">
+      <div class="modal-tabs" id="modalTabs"></div>
+      <input class="modal-search" id="modalSearch" placeholder="搜索食物…">
+      <div class="modal-food-list" id="modalFoodList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 浮动编辑按钮 -->
+<div class="fab">✏️</div>
+
+<script src="data.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

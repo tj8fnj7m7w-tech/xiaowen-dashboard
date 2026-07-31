@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>小雯大王减脂工作台</title>
+<style>
+/* === 基础重置 === */
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif; background: #fdeaf0; color: #1a1a1a; font-size: 14px; line-height: 1.5; }
+button { font-family: inherit; cursor: pointer; }
+input { font-family: inherit; }
+
+/* === 整体布局：左右分栏 === */
+.app { display: flex; height: 100vh; max-width: 480px; margin: 0 auto; background: #fdeaf0; position: relative; overflow: hidden; box-shadow: 0 0 30px rgba(0,0,0,0.1); }
+
+/* === 左侧类目菜单 === */
+.sidebar { width: 78px; flex-shrink: 0; background: #fff5f8; border-right: 1px solid #f7d4df; display: flex; flex-direction: column; align-items: center; padding: 14px 0 80px; gap: 6px; }
+.user-avatar { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-bottom: 8px; }
+.avatar-circle { width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #ffb6c1, #ff85a2); display: flex; align-items: center; justify-content: center; font-size: 26px; box-shadow: 0 4px 10px rgba(255, 105, 135, 0.25); }
+.user-name { font-size: 10px; color: #c2185b; font-weight: 700; text-align: center; line-height: 1.2; }
+
+.nav-list { display: flex; flex-direction: column; gap: 6px; width: 100%; align-items: center; flex: 1; overflow-y: auto; }
+.nav-list::-webkit-scrollbar { display: none; }
+
+.nav-item { width: 60px; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; border-radius: 14px; cursor: pointer; color: #999; text-decoration: none; transition: all 0.2s; }
+.nav-item .nav-icon { font-size: 22px; line-height: 1; }
+.nav-item span { font-size: 11px; }
+.nav-item:hover { background: #ffe5ec; color: #c2185b; }
+.nav-item.active { background: linear-gradient(135deg, #ff85a2, #ff6090); color: #fff; box-shadow: 0 4px 12px rgba(255, 96, 144, 0.4); }
+.nav-item.active span { color: #fff; }
+
+/* === 右侧内容区 === */
+.content { flex: 1; overflow-y: auto; padding: 14px 14px 80px; background: #fdeaf0; -webkit-overflow-scrolling: touch; }
+.content::-webkit-scrollbar { display: none; }
+
+.page { display: none; }
+.page.active { display: block; }
+
+/* === 顶部 Hero 卡 === */
+.hero-card { background: linear-gradient(135deg, #ff85a2, #ff6090); border-radius: 18px; padding: 16px; color: #fff; margin-bottom: 12px; position: relative; overflow: hidden; }
+.hero-card::before { content: ""; position: absolute; right: -30px; top: -30px; width: 130px; height: 130px; border-radius: 50%; background: rgba(255,255,255,0.15); }
+.hero-title { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; position: relative; z-index: 1; }
+.hero-emoji { font-size: 22px; }
+.hero-card h1 { font-size: 18px; font-weight: 800; }
+.hero-meta { font-size: 11px; opacity: 0.92; margin-bottom: 12px; position: relative; z-index: 1; }
+
+.hero-weight { display: flex; align-items: flex-end; gap: 14px; margin-bottom: 10px; position: relative; z-index: 1; }
+.hero-weight-main .big-weight { font-size: 42px; font-weight: 800; line-height: 1; letter-spacing: -1px; }
+.hero-weight-main .unit { font-size: 16px; font-weight: 600; margin-left: 2px; }
+.hero-weight-side { font-size: 11px; opacity: 0.95; line-height: 1.7; }
+.hero-weight-side b { font-size: 12px; }
+
+.hero-progress { position: relative; z-index: 1; }
+.bar { width: 100%; height: 6px; background: rgba(255,255,255,0.3); border-radius: 3px; overflow: hidden; }
+.bar-fill { height: 100%; background: #fff; border-radius: 3px; transition: width 0.6s; }
+.bar.tall { height: 10px; background: #ffe5ec; }
+.bar.tall .bar-fill { background: linear-gradient(90deg, #6dcd9c, #43b97f); }
+.bar-text { font-size: 11px; margin-top: 4px; opacity: 0.95; }
+.bar-text b { font-size: 12px; }
+
+/* === 通用卡片 === */
+.card { background: #fff; border-radius: 16px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(255, 105, 135, 0.06); }
+.card-title { font-size: 15px; font-weight: 800; color: #c2185b; margin-bottom: 10px; display: flex; align-items: center; gap: 4px; }
+.card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.card-head .card-title { margin-bottom: 0; }
+
+.card.highlight-yellow { background: #fff8e1; border-left: 3px solid #ffb300; }
+.card.highlight-pink { background: #fff0f5; border-left: 3px solid #ff6090; }
+
+/* === KV 列表 === */
+.kv-list { display: flex; flex-direction: column; gap: 8px; }
+.kv { display: flex; align-items: center; font-size: 13px; }
+.kv span { color: #666; min-width: 80px; }
+.kv b { color: #1a1a1a; font-weight: 700; }
+.kv b.hot { color: #c2185b; }
+.gray { color: #999; font-size: 11px; }
+
+/* === 标签 === */
+.pill { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; }
+.pill.pink { background: #ffe5ec; color: #c2185b; }
+.pill.green { background: #e6f7ed; color: #1b8c4d; }
+.pill.blue { background: #e3f0ff; color: #1976d2; }
+
+.tag { display: inline-block; padding: 5px 10px; border-radius: 14px; font-size: 11px; font-weight: 700; margin: 3px 4px 3px 0; }
+.tag.red { background: #ffe1e6; color: #d63058; }
+.tag.orange { background: #fff0db; color: #d97a16; }
+.tag.green { background: #e6f7ed; color: #1b8c4d; }
+.tag.blue { background: #e3f0ff; color: #1976d2; }
+.tag.purple { background: #f3e6ff; color: #6a3cb0; }
+
+/* === 速览清单 === */
+.quick-list { list-style: none; }
+.quick-list li { display: flex; align-items: center; padding: 8px 0; border-bottom: 1px dashed #f7d4df; font-size: 13px; }
+.quick-list li:last-child { border-bottom: none; }
+.quick-list .dot { width: 6px; height: 6px; border-radius: 50%; background: #ff6090; margin-right: 8px; flex-shrink: 0; }
+.quick-list .dot.blue { background: #4a90e2; }
+.quick-list .quote { color: #c2185b; font-size: 11px; margin-left: auto; font-style: italic; }
+
+/* === 行动清单 === */
+.todo-list { list-style: none; }
+.todo-list li { border-bottom: 1px dashed #f7d4df; }
+.todo-list li:last-child { border-bottom: none; }
+.todo-list label { display: flex; align-items: center; padding: 10px 0; cursor: pointer; gap: 10px; }
+.todo-list input { display: none; }
+.todo-list .box { width: 18px; height: 18px; border: 1.5px solid #ffb6c1; border-radius: 4px; flex-shrink: 0; position: relative; transition: all 0.2s; }
+.todo-list .box.blue { border-color: #4a90e2; }
+.todo-list input:checked + .box { background: #ff6090; border-color: #ff6090; }
+.todo-list input:checked + .box::after { content: ""; position: absolute; left: 4px; top: 0; width: 5px; height: 10px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.todo-list input:checked + .box.blue { background: #4a90e2; border-color: #4a90e2; }
+.todo-list .t1 { font-size: 13px; font-weight: 600; color: #1a1a1a; }
+.todo-list .t2 { font-size: 11px; color: #999; margin-top: 2px; }
+.todo-list .quote { color: #c2185b; font-style: italic; }
+.todo-list input:checked ~ div .t1 { text-decoration: line-through; color: #aaa; }
+.todo-list input:checked ~ .todo-content .t1 { text-decoration: line-through; color: #aaa; }
+
+/* === 训练日类型选择 === */
+.training-type-list { display: flex; flex-direction: column; gap: 8px; }
+.training-type-card { background: #fff5f8; border: 1.5px solid #f7d4df; border-radius: 12px; padding: 12px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.training-type-card:hover { background: #ffe5ec; }
+.training-type-card.active { background: linear-gradient(135deg, #fff0f5, #ffe5ec); border-color: #ff6090; box-shadow: 0 2px 8px rgba(255, 96, 144, 0.15); }
+.training-type-card .tt-label { font-size: 14px; font-weight: 800; color: #c2185b; min-width: 120px; }
+.training-type-card .tt-desc { font-size: 11px; color: #999; flex: 1; min-width: 120px; }
+.training-type-card .tt-kcal { font-size: 13px; font-weight: 800; color: #c2185b; background: #fff; padding: 4px 10px; border-radius: 8px; }
+
+/* === 可编辑任务清单 === */
+.todo-list li.todo-editable { display: flex; align-items: center; }
+.todo-list li.todo-editable label { flex: 1; padding-right: 8px; }
+.todo-list li.todo-editable .todo-content { flex: 1; }
+.todo-list li.todo-editable .todo-time { display: inline-block; background: #ffe5ec; color: #c2185b; padding: 1px 6px; border-radius: 4px; font-size: 11px; font-weight: 700; margin-right: 4px; }
+.todo-actions { display: flex; gap: 4px; flex-shrink: 0; }
+.todo-actions button { background: transparent; border: none; font-size: 16px; padding: 4px; cursor: pointer; opacity: 0.6; }
+.todo-actions button:hover { opacity: 1; }
+.todo-add-row { display: flex; gap: 6px; margin-top: 10px; }
+.todo-add-row input { flex: 1; padding: 8px 10px; border: 1px solid #f7d4df; border-radius: 8px; font-size: 12px; outline: none; }
+.todo-add-row input:focus { border-color: #ff6090; }
+
+
+.counter-pill { background: #ffe5ec; color: #c2185b; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 12px; }
+
+/* === 饮水打卡 === */
+.water-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
+.water-cell { aspect-ratio: 1; border: 2px solid #ffb6c1; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; background: #fff; }
+.water-cell .drop { font-size: 18px; }
+.water-cell .num { font-size: 11px; color: #c2185b; font-weight: 700; }
+.water-cell.done { background: #ffe5ec; }
+.water-cell.done .drop { filter: hue-rotate(0deg) saturate(1.5); }
+
+/* === 子弹列表 === */
+.bullet-list { list-style: none; padding-left: 4px; }
+.bullet-list li { position: relative; padding: 6px 0 6px 16px; font-size: 13px; line-height: 1.6; }
+.bullet-list li::before { content: "·"; position: absolute; left: 0; top: 6px; color: #ff6090; font-weight: 800; font-size: 18px; line-height: 1; }
+.bullet-list b { color: #c2185b; }
+
+/* === 运动课表 === */
+.week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.day-cell { background: #fff5f8; border: 1px solid #f7d4df; border-radius: 10px; padding: 6px 2px; text-align: center; font-size: 10px; color: #999; }
+.day-cell.hot { background: linear-gradient(135deg, #ff85a2, #ff6090); border-color: #ff6090; color: #fff; }
+.day-cell.rest { background: #f5f5f5; border-color: #ddd; color: #999; }
+.day-cell .d { font-weight: 800; font-size: 12px; color: inherit; margin-bottom: 4px; }
+.day-cell.hot .d, .day-cell.hot .t { color: #fff; }
+.day-cell .t { font-size: 10px; line-height: 1.2; }
+
+/* === 运动项目 === */
+.proj-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.proj { background: #fff5f8; border-radius: 12px; padding: 14px 8px; text-align: center; border: 1px solid #f7d4df; }
+.proj .emoji { font-size: 28px; margin-bottom: 4px; }
+.proj .pname { font-size: 13px; font-weight: 700; color: #c2185b; margin-bottom: 2px; }
+.proj .ptag { font-size: 10px; color: #999; }
+
+/* === 卡路里卡片 === */
+.kcal-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.kcal { padding: 12px 6px; border-radius: 12px; text-align: center; }
+.kcal.pink { background: #ffe5ec; }
+.kcal.green { background: #e6f7ed; }
+.kcal.yellow { background: #fff8e1; }
+.kcal .kv-num { font-size: 24px; font-weight: 800; line-height: 1.1; }
+.kcal.pink .kv-num { color: #c2185b; }
+.kcal.green .kv-num { color: #1b8c4d; }
+.kcal.yellow .kv-num { color: #d97a16; }
+.kcal .kv-lab { font-size: 10px; color: #666; margin-top: 2px; }
+.center { text-align: center; }
+.bar.tall { margin-top: 6px; }
+.bar.tall + p { margin-top: 6px; font-size: 11px; }
+
+/* === 餐次 === */
+.meal-block { padding: 10px 0; border-bottom: 1px dashed #f7d4df; }
+.meal-block:last-child { border-bottom: none; }
+.meal-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.meal-time { background: #ffe5ec; color: #c2185b; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+.meal-name { font-size: 14px; font-weight: 700; color: #c2185b; }
+.meal-kcal { margin-left: auto; font-size: 12px; color: #999; }
+.food-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; min-height: 4px; }
+.food-tag { display: inline-flex; align-items: center; gap: 4px; background: #fff5f8; border: 1px solid #f7d4df; padding: 4px 8px; border-radius: 8px; font-size: 11px; }
+.food-tag .ft-name { color: #1a1a1a; }
+.food-tag .ft-kcal { color: #c2185b; font-weight: 700; }
+.food-tag .ft-del { color: #999; cursor: pointer; font-size: 14px; line-height: 1; margin-left: 2px; }
+.food-tag .ft-del:hover { color: #c2185b; }
+
+.add-btn { background: transparent; border: 1.5px dashed #ffb6c1; color: #ff6090; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+.add-btn:hover { background: #ffe5ec; }
+
+/* === 食物卡路里库 === */
+.food-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.food-tab { padding: 4px 10px; background: #fff5f8; border: 1px solid #f7d4df; border-radius: 14px; font-size: 11px; color: #666; cursor: pointer; }
+.food-tab.active { background: #ff6090; border-color: #ff6090; color: #fff; }
+.food-search { margin-bottom: 8px; }
+.food-search input { width: 100%; padding: 8px 12px; border: 1px solid #f7d4df; border-radius: 8px; font-size: 12px; outline: none; }
+.food-search input:focus { border-color: #ff6090; }
+.food-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; max-height: 260px; overflow-y: auto; }
+.food-grid::-webkit-scrollbar { width: 3px; }
+.food-grid::-webkit-scrollbar-thumb { background: #f7d4df; border-radius: 2px; }
+.food-item { background: #fff5f8; border: 1px solid #f7d4df; border-radius: 8px; padding: 6px 8px; font-size: 11px; display: flex; justify-content: space-between; align-items: center; }
+.food-item .fn { color: #1a1a1a; font-weight: 600; }
+.food-item .fk { color: #c2185b; font-weight: 700; }
+
+/* === 经期阶段 === */
+.phase-list { display: flex; flex-direction: column; gap: 8px; }
+.phase { background: #fff5f8; border: 1px solid #f7d4df; border-radius: 10px; padding: 10px 12px; position: relative; }
+.phase.current { background: linear-gradient(135deg, #ffe5ec, #fff5f8); border-color: #ff6090; }
+.phase.done { opacity: 0.6; }
+.phase .ph-name { font-size: 14px; font-weight: 800; color: #c2185b; margin-bottom: 2px; display: flex; align-items: center; gap: 6px; }
+.phase .ph-time { font-size: 11px; color: #666; margin-bottom: 4px; }
+.phase .ph-tip { font-size: 12px; color: #1a1a1a; }
+.phase .badge { background: #ff6090; color: #fff; font-size: 9px; padding: 1px 6px; border-radius: 6px; font-weight: 700; }
+
+/* === 体重图表 === */
+canvas { width: 100%; height: auto; display: block; }
+
+.weight-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.weight-table th { text-align: left; padding: 8px 4px; color: #999; font-weight: 600; border-bottom: 1px solid #f7d4df; }
+.weight-table td { padding: 8px 4px; border-bottom: 1px dashed #f7d4df; }
+.weight-table tr:last-child td { border-bottom: none; }
+.weight-table .kg { font-weight: 800; color: #c2185b; }
+.weight-table .delta-down { color: #1b8c4d; font-weight: 700; }
+.weight-table .delta-up { color: #d63058; font-weight: 700; }
+.weight-table .delta-flat { color: #999; }
+
+.weight-input-row { display: flex; gap: 6px; margin-top: 12px; }
+.weight-input-row input { flex: 1; padding: 8px 10px; border: 1px solid #f7d4df; border-radius: 8px; font-size: 12px; outline: none; }
+.weight-input-row input:focus { border-color: #ff6090; }
+.record-btn { background: linear-gradient(135deg, #ff85a2, #ff6090); color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+.export-btn { background: #ffe5ec; color: #c2185b; border: none; padding: 6px 12px; border-radius: 8px; font-size: 11px; font-weight: 700; }
+.date-text { font-size: 11px; color: #999; }
+
+/* === 激励语 === */
+.quote-big { font-size: 15px; line-height: 1.6; color: #c2185b; font-weight: 700; text-align: center; padding: 14px 8px; font-style: italic; }
+
+/* === 弹窗 === */
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px; }
+.modal.show { display: flex; }
+.modal-card { background: #fff; border-radius: 18px; width: 100%; max-width: 400px; max-height: 80vh; display: flex; flex-direction: column; overflow: hidden; }
+.modal-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #f7d4df; }
+.modal-title { font-size: 16px; font-weight: 800; color: #c2185b; }
+.modal-close { font-size: 24px; color: #999; cursor: pointer; line-height: 1; }
+.modal-body { padding: 14px 16px; overflow-y: auto; flex: 1; }
+.modal-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.modal-search { width: 100%; padding: 8px 12px; border: 1px solid #f7d4df; border-radius: 8px; font-size: 12px; outline: none; margin-bottom: 8px; }
+.modal-search:focus { border-color: #ff6090; }
+.modal-food-list { display: flex; flex-direction: column; gap: 4px; max-height: 320px; overflow-y: auto; }
+.modal-food-list .food-item { padding: 10px 12px; cursor: pointer; }
+.modal-food-list .food-item:hover { background: #ffe5ec; }
+
+/* === 浮动按钮 === */
+.fab { position: absolute; right: 18px; bottom: 90px; width: 48px; height: 48px; background: linear-gradient(135deg, #ff85a2, #ff6090); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 4px 14px rgba(255, 96, 144, 0.4); z-index: 50; cursor: pointer; }
+
+/* === 适配小屏 === */
+@media (max-width: 380px) {
+  .sidebar { width: 68px; }
+  .nav-item { width: 52px; }
+  .avatar-circle { width: 44px; height: 44px; font-size: 22px; }
+  .hero-card h1 { font-size: 16px; }
+  .hero-weight-main .big-weight { font-size: 36px; }
+  .meal-head { flex-wrap: wrap; }
+}
+
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- 左侧类目菜单 -->
+  <aside class="sidebar">
+    <div class="user-avatar">
+      <div class="avatar-circle">🐰</div>
+      <div class="user-name">小雯<br>工作台</div>
+    </div>
+
+    <nav class="nav-list">
+      <a class="nav-item active" data-page="overview">
+        <div class="nav-icon">📊</div>
+        <span>总览</span>
+      </a>
+      <a class="nav-item" data-page="today">
+        <div class="nav-icon">✅</div>
+        <span>今日</span>
+      </a>
+      <a class="nav-item" data-page="exercise">
+        <div class="nav-icon">🏃‍♀️</div>
+        <span>运动</span>
+      </a>
+      <a class="nav-item" data-page="diet">
+        <div class="nav-icon">🥗</div>
+        <span>饮食</span>
+      </a>
+      <a class="nav-item" data-page="period">
+        <div class="nav-icon">🌸</div>
+        <span>经期</span>
+      </a>
+      <a class="nav-item" data-page="weight">
+        <div class="nav-icon">📉</div>
+        <span>体重</span>
+      </a>
+      <a class="nav-item" data-page="mindset">
+        <div class="nav-icon">💡</div>
+        <span>心法</span>
+      </a>
+      <a class="nav-item" data-page="study">
+        <div class="nav-icon">📚</div>
+        <span>学习</span>
+      </a>
+    </nav>
+  </aside>
+
+  <!-- 右侧内容区 -->
+  <main class="content">
+
+    <!-- 总览页 -->
+    <section class="page active" id="page-overview">
+      <div class="hero-card">
+        <div class="hero-title">
+          <span class="hero-emoji">🐰</span>
+          <h1>小雯大王的减脂工作台</h1>
+        </div>
+        <div class="hero-meta">女生 · 19 岁 · 163cm · 目标 95 斤 · 减脂启动第 1 天</div>
+
+        <div class="hero-weight">
+          <div class="hero-weight-main">
+            <span class="big-weight">113</span><span class="unit">斤</span>
+          </div>
+          <div class="hero-weight-side">
+            <div>已减 <b>0</b> 斤</div>
+            <div>目标差 <b>15</b> 斤</div>
+            <div>BMI <b>21.3</b></div>
+            <div>体脂率 <b>25%</b></div>
+            <div>推荐摄入 <b id="heroKcal">—</b> 大卡</div>
+          </div>
+        </div>
+
+        <div class="hero-progress">
+          <div class="bar"><div class="bar-fill" style="width:0%"></div></div>
+          <div class="bar-text">7.31 起 → 10.15 截止（两个半月）<b>1</b> 天</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🌸 月经周期预测</div>
+        <div class="kv-list">
+          <div class="kv"><span>上次：</span><b class="hot">7.22–7.27</b></div>
+          <div class="kv"><span>下次预测：</span><b class="hot">8月21日</b>（约 21 天后）</div>
+          <div class="kv"><span>周期：</span><b class="hot">30 天</b></div>
+          <div class="kv"><span>当前：</span><span class="pill pink">卵泡期（黄金减脂期）</span></div>
+        </div>
+      </div>
+
+      <div class="card highlight-yellow">
+        <div class="card-title">🦶 今日泡脚提醒</div>
+        <p>建议时间：<b>20:30–21:00</b>（睡前 1.5–2 小时）<br>
+        水温 <b>40–45℃</b>，泡 <b>15–20 分钟</b>，微微出汗即可。经期前 3 天暂停。<br>
+        <span class="gray">本周一、周四 20:00 泡脚 + 面膜</span></p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📋 今日速览</div>
+        <ul class="quick-list" id="quickList">
+          <li><span class="dot"></span>喝够 2000ml 水 <span class="gray">（17:00 前喝完，20:00 后不喝）</span></li>
+          <li><span class="dot"></span>步数 6000+ <span class="gray">（上课碎片化走）</span></li>
+          <li><span class="dot"></span>运动 30–45 分钟 <span class="gray">（健身房 / 帕梅拉）</span></li>
+          <li><span class="dot"></span>09:00 早餐：全蛋白 <span class="gray">（鸡蛋+牛奶+粗粮）</span></li>
+          <li><span class="dot"></span>11:50–12:30 午餐：200g 蔬菜+200g 蛋白+100g 碳水</li>
+          <li><span class="dot"></span>18:00 前 晚餐：蛋白+蔬菜，7 分饱</li>
+          <li><span class="dot"></span>23:00 前 入睡 <span class="gray">（睡不够更容易胖）</span></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-title">💪 今日学习打卡</div>
+        <ul class="quick-list" id="studyToday">
+          <li><span class="dot blue"></span>14:00–16:00 高数刷题 <span class="quote">「不积跬步无以至千里」</span></li>
+          <li><span class="dot blue"></span>19:30–21:00 英语阅读 <span class="quote">「今日不努力，明日泪两行」</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 今日行动清单 -->
+    <section class="page" id="page-today">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">📋 今日行动清单</div>
+          <div class="counter-pill"><span id="doneCount">0</span>/7 完成</div>
+        </div>
+        <ul class="todo-list" id="todoList">
+          <!-- 由 JS 动态渲染 -->
+        </ul>
+        <div class="todo-add-row">
+          <input id="newTodoTime" placeholder="时间" style="width:70px;flex:none;">
+          <input id="newTodoTask" placeholder="任务内容">
+          <button class="record-btn" id="addTodoBtn">+ 添加</button>
+        </div>
+      </div>
+
+      <!-- 训练日类型选择 -->
+      <div class="card">
+        <div class="card-title">⚡ 今日训练类型（点击切换，热量自动调整）</div>
+        <div class="training-type-list" id="trainingTypeSelector"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">💧 饮水打卡（10 杯 = 2000ml）</div>
+        <p class="gray">17:00 之后禁止饮水，避免夜间水肿</p>
+        <div class="water-grid" id="waterGrid"></div>
+      </div>
+
+      <div class="card highlight-yellow">
+        <div class="card-title">🦶 今日泡脚 + 面膜</div>
+        <p>今天 <b>周一</b>，是本周第一次泡脚日<br>
+        时间：<b>20:00</b>，水温 <b>40–45℃</b>，时长 <b>15–20 分钟</b><br>
+        贴面膜推荐：<b>补水/修复类</b>，泡完敷一片吸收翻倍 ✨</p>
+      </div>
+    </section>
+
+    <!-- 运动页 -->
+    <section class="page" id="page-exercise">
+      <div class="card">
+        <div class="card-title">🏃‍♀️ 运动方案</div>
+        <ul class="bullet-list">
+          <li><b>运动窗口：</b>早起 7:30 或 傍晚 17:00 二选一</li>
+          <li><b>热身强制：</b>八段锦 / 动态拉伸 5 分钟先上</li>
+          <li><b>日常基础：</b>每日步数 6000+，碎片化完成</li>
+          <li><b>自律原则：</b>允许偷懒，但不允许连续两天不运动</li>
+          <li><b>膝盖友好：</b>爬坡 12-15 坡度 4.5 速，保护膝关节</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🗓 本周健身房课表</div>
+        <div class="week-grid">
+          <div class="day-cell"><div class="d">周一</div><div class="t">肩背</div></div>
+          <div class="day-cell hot"><div class="d">周二</div><div class="t">有氧爬坡 30min</div></div>
+          <div class="day-cell"><div class="d">周三</div><div class="t">臀腿</div></div>
+          <div class="day-cell"><div class="d">周四</div><div class="t">有氧爬坡 30min</div></div>
+          <div class="day-cell"><div class="d">周五</div><div class="t">肩背</div></div>
+          <div class="day-cell"><div class="d">周六</div><div class="t">臀腿</div></div>
+          <div class="day-cell rest"><div class="d">周日</div><div class="t">休息 / 散步</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🎯 运动项目库</div>
+        <div class="proj-grid">
+          <div class="proj"><div class="emoji">⛰️</div><div class="pname">有氧爬坡</div><div class="ptag">燃脂首选</div></div>
+          <div class="proj"><div class="emoji">🏋️‍♀️</div><div class="pname">肩背动作</div><div class="ptag">改善体态</div></div>
+          <div class="proj"><div class="emoji">🦵</div><div class="pname">臀腿训练</div><div class="ptag">塑造曲线</div></div>
+          <div class="proj"><div class="emoji">⏳</div><div class="pname">沙漏 3.0</div><div class="ptag">腰腹塑形</div></div>
+          <div class="proj"><div class="emoji">💪</div><div class="pname">5 分钟瘦手臂</div><div class="ptag">告别拜拜肉</div></div>
+          <div class="proj"><div class="emoji">🔥</div><div class="pname">帕梅拉瘦肚子 1</div><div class="ptag">核心燃脂</div></div>
+          <div class="proj"><div class="emoji">🔥</div><div class="pname">帕梅拉瘦肚子 2</div><div class="ptag">深度燃脂</div></div>
+          <div class="proj"><div class="emoji">🧘‍♀️</div><div class="pname">拉伸放松</div><div class="ptag">睡前必做</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 饮食页 -->
+    <section class="page" id="page-diet">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">🥗 今日饮食记录</div>
+          <div class="date-text" id="todayDate">2026-07-31</div>
+        </div>
+        <div class="kcal-cards">
+          <div class="kcal pink">
+            <div class="kv-num">1438</div>
+            <div class="kv-lab">推荐摄入（大卡）</div>
+          </div>
+          <div class="kcal green">
+            <div class="kv-num" id="kcalIn">0</div>
+            <div class="kv-lab">已摄入（大卡）</div>
+          </div>
+          <div class="kcal yellow">
+            <div class="kv-num" id="kcalLeft">1438</div>
+            <div class="kv-lab">还能吃（大卡）</div>
+          </div>
+        </div>
+        <div class="bar tall"><div class="bar-fill green" id="kcalBar" style="width:0%"></div></div>
+        <p class="center gray">每日最低 ≥ 1200 大卡，保护月经和代谢</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🍱 一日餐次</div>
+
+        <div class="meal-block">
+          <div class="meal-head">
+            <span class="meal-time">09:00</span>
+            <span class="meal-name">早餐</span>
+            <span class="meal-kcal" id="kcal-breakfast">0kcal</span>
+          </div>
+          <div class="food-list" id="food-breakfast"></div>
+          <button class="add-btn" data-meal="breakfast">+ 添加食物</button>
+        </div>
+
+        <div class="meal-block">
+          <div class="meal-head">
+            <span class="meal-time">10:30</span>
+            <span class="meal-name">上午加餐</span>
+            <span class="meal-kcal" id="kcal-snack1">0kcal</span>
+          </div>
+          <div class="food-list" id="food-snack1"></div>
+          <button class="add-btn" data-meal="snack1">+ 添加食物</button>
+        </div>
+
+        <div class="meal-block">
+          <div class="meal-head">
+            <span class="meal-time">11:50–12:30</span>
+            <span class="meal-name">午餐</span>
+            <span class="meal-kcal" id="kcal-lunch">0kcal</span>
+          </div>
+          <div class="food-list" id="food-lunch"></div>
+          <button class="add-btn" data-meal="lunch">+ 添加食物</button>
+        </div>
+
+        <div class="meal-block">
+          <div class="meal-head">
+            <span class="meal-time">15:30</span>
+            <span class="meal-name">下午加餐</span>
+            <span class="meal-kcal" id="kcal-snack2">0kcal</span>
+          </div>
+          <div class="food-list" id="food-snack2"></div>
+          <button class="add-btn" data-meal="snack2">+ 添加食物</button>
+        </div>
+
+        <div class="meal-block">
+          <div class="meal-head">
+            <span class="meal-time">18:00前</span>
+            <span class="meal-name">晚餐</span>
+            <span class="meal-kcal" id="kcal-dinner">0kcal</span>
+          </div>
+          <div class="food-list" id="food-dinner"></div>
+          <button class="add-btn" data-meal="dinner">+ 添加食物</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🚫 饮食红线</div>
+        <div class="tag-row">
+          <span class="tag red">禁止宵夜</span>
+          <span class="tag orange">少喝奶茶</span>
+          <span class="tag green">拒绝甜饮料</span>
+          <span class="tag blue">周末 1 顿快乐餐</span>
+          <span class="tag purple">摄入 ≥ 1200 大卡</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🍽 食物卡路里速查（学校食堂+家常菜）</div>
+        <div class="food-tabs" id="foodTabs"></div>
+        <div class="food-search">
+          <input id="foodSearch" placeholder="搜索食物…">
+        </div>
+        <div class="food-grid" id="foodGrid"></div>
+      </div>
+    </section>
+
+    <!-- 经期页 -->
+    <section class="page" id="page-period">
+      <div class="card">
+        <div class="card-title">🌸 月经周期详情</div>
+        <div class="kv-list">
+          <div class="kv"><span>历史经期：</span><b>7.22–7.27</b>（已结束）</div>
+          <div class="kv"><span>下次预测：</span><b class="hot">8月21日</b>（约 21 天后）</div>
+          <div class="kv"><span>生理周期：</span><b>30 天</b></div>
+          <div class="kv"><span>当前阶段：</span><span class="pill pink">卵泡期（第 4 天）</span></div>
+          <div class="kv"><span>距离排卵：</span><b>约 13 天</b></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📅 周期四阶段</div>
+        <div class="phase-list">
+          <div class="phase done">
+            <div class="ph-name">🌑 月经期</div>
+            <div class="ph-time">7.22 – 7.27</div>
+            <div class="ph-tip">保暖休息，戒生冷，禁剧烈运动</div>
+          </div>
+          <div class="phase current">
+            <div class="ph-name">🌒 卵泡期 <span class="badge">当前</span></div>
+            <div class="ph-time">7.28 – 8.4</div>
+            <div class="ph-tip">✨ 黄金减脂期！代谢高，可加运动量</div>
+          </div>
+          <div class="phase">
+            <div class="ph-name">🌕 排卵期</div>
+            <div class="ph-time">8.5 – 8.9</div>
+            <div class="ph-tip">食欲可能下降，注意补铁蛋白</div>
+          </div>
+          <div class="phase">
+            <div class="ph-name">🌖 黄体期</div>
+            <div class="ph-time">8.10 – 8.20</div>
+            <div class="ph-tip">易水肿情绪波动，少盐少糖</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card highlight-pink">
+        <div class="card-title">🥗 当前阶段（卵泡期）饮食建议</div>
+        <ul class="bullet-list">
+          <li><b>碳水：</b>可适量增加粗粮，糙米/玉米/燕麦</li>
+          <li><b>蛋白：</b>鸡胸/鱼/虾/蛋，每天 ≥ 100g</li>
+          <li><b>蔬果：</b>多吃西兰花、番茄、苹果、蓝莓</li>
+          <li><b>运动：</b>高强度友好，爬坡/力量都可上</li>
+          <li><b>少吃：</b>油炸、奶茶、高糖零食</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 体重页 -->
+    <section class="page" id="page-weight">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">📉 体重趋势</div>
+          <button class="export-btn">⬇ 导出记录</button>
+        </div>
+        <canvas id="weightChart" width="640" height="240"></canvas>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📅 体重历史记录（最新 → 7.31）</div>
+        <table class="weight-table" id="weightTable">
+          <thead>
+            <tr><th>日期</th><th>kg</th><th>斤</th><th>变化</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div class="weight-input-row">
+          <input type="date" id="wDate">
+          <input type="number" id="wValue" placeholder="体重(斤)" step="0.1">
+          <button class="record-btn" id="addWeightBtn">记录</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 心法页 -->
+    <section class="page" id="page-mindset">
+      <div class="card">
+        <div class="card-title">💡 减脂心法</div>
+        <ul class="bullet-list">
+          <li><b>允许偷懒：</b>漏一天没事，第二天必须补。打卡只给自己看，别骗自己。</li>
+          <li><b>不戒美食：</b>靠"体积吃饱+蛋白质优先+周末 1 顿快乐餐"</li>
+          <li><b>7 分原则：</b>每餐 7 分饱，晚餐 6 分，留 3 分余地给胃</li>
+          <li><b>先吃菜肉：</b>后吃主食，自然少吃米饭</li>
+          <li><b>胃口不稳：</b>食欲差就少食多餐，别硬撑也别饿着</li>
+        </ul>
+      </div>
+
+      <div class="card highlight-pink">
+        <div class="card-title">🌟 每日一句</div>
+        <p class="quote-big" id="dailyQuote">你今天做的每一件小事，都在塑造明天的你。</p>
+        <button class="add-btn" id="newQuoteBtn">换一句 ✨</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📒 我的激励清单（可编辑）</div>
+        <ul class="todo-list" id="motivList">
+          <li><label><input type="checkbox"><span class="box"></span><div><div class="t1">穿进 S 码</div><div class="t2">不是为了别人，是为了自己开心</div></div></label></li>
+          <li><label><input type="checkbox"><span class="box"></span><div><div class="t1">体态轻盈不累</div><div class="t2">上 5 楼不喘</div></div></label></li>
+          <li><label><input type="checkbox"><span class="box"></span><div><div class="t1">养出易瘦体质</div><div class="t2">稳定代谢，不易反弹</div></div></label></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 学习页 -->
+    <section class="page" id="page-study">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">📚 今日学习任务</div>
+          <span class="date-text" id="studyDate"></span>
+        </div>
+        <ul class="todo-list" id="studyList">
+          <li><label><input type="checkbox"><span class="box blue"></span><div><div class="t1"><b>08:00–08:30</b> 背英语单词 50 个</div><div class="t2 quote">「语言是工具，越早掌握越自由」</div></div></label></li>
+          <li><label><input type="checkbox"><span class="box blue"></span><div><div class="t1"><b>14:00–16:00</b> 高数刷题（极限与连续）</div><div class="t2 quote">「不积跬步无以至千里」</div></div></label></li>
+          <li><label><input type="checkbox"><span class="box blue"></span><div><div class="t1"><b>19:30–21:00</b> 英语阅读 2 篇</div><div class="t2 quote">「读不懂的句子拆三遍，单词本会感谢你」</div></div></label></li>
+          <li><label><input type="checkbox"><span class="box blue"></span><div><div class="t1"><b>21:30–22:00</b> 复盘今日所学</div><div class="t2 quote">「今日事今日毕，明日自会有惊喜」</div></div></label></li>
+        </ul>
+        <div class="weight-input-row">
+          <input id="newStudyTime" placeholder="时间 如 14:00-15:00">
+          <input id="newStudyTask" placeholder="学习任务">
+          <button class="record-btn" id="addStudyBtn">添加</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📆 本周学习概览</div>
+        <div class="week-grid">
+          <div class="day-cell"><div class="d">周一</div><div class="t">高数+英语</div></div>
+          <div class="day-cell hot"><div class="d">周二</div><div class="t">专业课</div></div>
+          <div class="day-cell"><div class="d">周三</div><div class="t">高数+阅读</div></div>
+          <div class="day-cell"><div class="d">周四</div><div class="t">英语+复盘</div></div>
+          <div class="day-cell"><div class="d">周五</div><div class="t">专业课</div></div>
+          <div class="day-cell"><div class="d">周六</div><div class="t">复习</div></div>
+          <div class="day-cell rest"><div class="d">周日</div><div class="t">休息 / 整理</div></div>
+        </div>
+      </div>
+
+      <div class="card highlight-pink">
+        <div class="card-title">💎 学习激励语</div>
+        <ul class="bullet-list">
+          <li>「学如逆水行舟，不进则退」</li>
+          <li>「今日不努力，明日泪两行」</li>
+          <li>「别人在努力，你躺平就是退步」</li>
+          <li>「不积跬步无以至千里」</li>
+          <li>「你吃的苦会照亮未来的路」</li>
+          <li>「把注意力放回自己身上」</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- 添加食物弹窗 -->
+<div class="modal" id="foodModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-title">添加食物</div>
+      <span class="modal-close" id="modalClose">×</span>
+    </div>
+    <div class="modal-body">
+      <div class="modal-tabs" id="modalTabs"></div>
+      <input class="modal-search" id="modalSearch" placeholder="搜索食物…">
+      <div class="modal-food-list" id="modalFoodList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 浮动编辑按钮 -->
+<div class="fab">✏️</div>
+
+<script>
+// 食物卡路里库 — 学校食堂 + 家常菜 + 煎饼 + 肯德基（精简健康版）
+const FOOD_DATA = {
+  '食堂主食': [
+    { name: '白米饭 (一碗/150g)', kcal: 174 },
+    { name: '杂粮饭 (一碗/150g)', kcal: 165 },
+    { name: '小米粥 (一碗)', kcal: 110 },
+    { name: '玉米 (1 根)', kcal: 110 },
+    { name: '红薯 (中等 1 个)', kcal: 130 },
+    { name: '全麦馒头 (1 个)', kcal: 140 },
+    { name: '燕麦粥 (一碗)', kcal: 150 },
+    { name: '荞麦面 (一碗)', kcal: 200 },
+  ],
+  '食堂肉类': [
+    { name: '白水煮蛋 (1 个)', kcal: 78 },
+    { name: '茶叶蛋 (1 个)', kcal: 80 },
+    { name: '煎蛋 (1 个)', kcal: 90 },
+    { name: '鸡胸肉 (100g)', kcal: 133 },
+    { name: '鸡腿肉 (100g)', kcal: 180 },
+    { name: '卤牛肉 (100g)', kcal: 200 },
+    { name: '水煮虾 (100g)', kcal: 95 },
+    { name: '清蒸鱼 (100g)', kcal: 110 },
+    { name: '红烧肉 (100g)', kcal: 380 },
+    { name: '糖醋里脊 (100g)', kcal: 250 },
+    { name: '肉末豆腐 (一份)', kcal: 220 },
+  ],
+  '食堂蔬菜': [
+    { name: '清炒西兰花 (一份)', kcal: 80 },
+    { name: '蒜蓉菠菜 (一份)', kcal: 70 },
+    { name: '凉拌黄瓜 (一份)', kcal: 50 },
+    { name: '番茄炒蛋 (一份)', kcal: 150 },
+    { name: '清炒小白菜 (一份)', kcal: 60 },
+    { name: '炒豆芽 (一份)', kcal: 90 },
+    { name: '凉拌生菜 (一份)', kcal: 40 },
+    { name: '紫菜蛋花汤 (一份)', kcal: 80 },
+    { name: '白菜豆腐汤 (一份)', kcal: 70 },
+  ],
+  '家常菜': [
+    { name: '番茄炒蛋 (一份)', kcal: 150 },
+    { name: '青椒肉丝 (一份)', kcal: 200 },
+    { name: '宫保鸡丁 (一份)', kcal: 280 },
+    { name: '麻婆豆腐 (一份)', kcal: 220 },
+    { name: '清炒时蔬 (一份)', kcal: 80 },
+    { name: '红烧茄子 (一份)', kcal: 180 },
+    { name: '酸辣土豆丝 (一份)', kcal: 150 },
+    { name: '清蒸鲈鱼 (一份)', kcal: 180 },
+    { name: '白菜炖粉条 (一份)', kcal: 200 },
+    { name: '炒合菜 (一份)', kcal: 180 },
+  ],
+  '煎饼小吃': [
+    { name: '鸡蛋灌饼 (1 个)', kcal: 330 },
+    { name: '杂粮煎饼 (1 个)', kcal: 280 },
+    { name: '手抓饼 (1 个)', kcal: 290 },
+    { name: '煎饼果子 (1 套)', kcal: 380 },
+    { name: '烤冷面 (1 份)', kcal: 320 },
+    { name: '生煎包 (4 个)', kcal: 280 },
+    { name: '小笼包 (6 个)', kcal: 260 },
+  ],
+  '面食汤类': [
+    { name: '阳春面 (一碗)', kcal: 280 },
+    { name: '兰州拉面 (一碗)', kcal: 450 },
+    { name: '担担面 (一碗)', kcal: 480 },
+    { name: '西红柿鸡蛋面 (一碗)', kcal: 380 },
+    { name: '紫菜蛋花汤 (一碗)', kcal: 80 },
+    { name: '酸辣汤 (一碗)', kcal: 120 },
+  ],
+  '水果加餐': [
+    { name: '苹果 (中 1 个)', kcal: 95 },
+    { name: '香蕉 (1 根)', kcal: 105 },
+    { name: '橙子 (1 个)', kcal: 60 },
+    { name: '番茄 (1 个)', kcal: 20 },
+    { name: '黄瓜 (1 根)', kcal: 30 },
+    { name: '蓝莓 (一盒 125g)', kcal: 70 },
+    { name: '无糖酸奶 (1 杯)', kcal: 90 },
+    { name: '原味坚果 (一小把 15g)', kcal: 90 },
+    { name: '水煮蛋 (1 个)', kcal: 78 },
+  ],
+  '奶制品': [
+    { name: '纯牛奶 (250ml)', kcal: 165 },
+    { name: '低脂牛奶 (250ml)', kcal: 120 },
+    { name: '无糖酸奶 (100g)', kcal: 60 },
+    { name: '脱脂奶粉 (30g)', kcal: 110 },
+  ],
+  '肯德基 (偶尔吃)': [
+    { name: '原味鸡 (1 块)', kcal: 280 },
+    { name: '吮指原味鸡腿 (1 个)', kcal: 240 },
+    { name: '香辣鸡翅 (1 个)', kcal: 130 },
+    { name: '黄金鸡块 (5 块)', kcal: 270 },
+    { name: '土豆泥 (1 份)', kcal: 110 },
+    { name: '玉米 (1 根)', kcal: 110 },
+    { name: '蔬菜沙拉 (1 份)', kcal: 90 },
+    { name: '奥尔良烤翅 (1 个)', kcal: 100 },
+  ],
+};
+
+// 每日推荐摄入热量计算 (Mifflin-St Jeor 公式)
+// 女: BMR = 10*体重(kg) + 6.25*身高(cm) - 5*年龄 - 161
+// 根据训练日类型调整 TDEE 系数与减脂强度
+// 入参 weightKg 已经是 kg
+// type: 'rest' 非运动日 / 'cardio' 有氧爬坡日 / 'strength' 力量+有氧日
+function calcRecommendedKcal(weightKg, heightCm, age, type) {
+  const bmr = 10 * weightKg + 6.25 * heightCm - 5 * age - 161;
+  // 不同训练日的活动系数与热量缺口
+  const cfg = {
+    rest:     { factor: 1.30, deficit: 0.80 },
+    cardio:   { factor: 1.55, deficit: 0.82 },
+    strength: { factor: 1.70, deficit: 0.85 },
+  };
+  const c = cfg[type] || cfg.rest;
+  return Math.round(bmr * c.factor * c.deficit);
+}
+
+// 三档热量配置（用于 UI 展示）
+const TRAINING_TYPES = [
+  { key: 'rest',     label: '🛋 非运动日',     desc: 'BMR×1.3，缺口 20%', color: '#999' },
+  { key: 'cardio',   label: '⛰️ 有氧爬坡日',   desc: 'BMR×1.55，缺口 18%', color: '#ff85a2' },
+  { key: 'strength', label: '🏋️ 力量+有氧日', desc: 'BMR×1.7，缺口 15%（保肌肉）', color: '#7c5cff' },
+];
+
+// BMI 计算
+function calcBMI(weightKg, heightCm) {
+  const h = heightCm / 100;
+  return (weightKg / (h * h)).toFixed(1);
+}
+
+// 月经周期预测
+function predictNextPeriod(lastDate, cycleDays) {
+  const last = new Date(lastDate);
+  const next = new Date(last.getTime() + cycleDays * 24 * 60 * 60 * 1000);
+  return next;
+}
+
+function getDaysDiff(date1, date2) {
+  const d1 = new Date(date1);
+  const d2 = new Date(date2);
+  return Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+}
+
+// 判断当前经期阶段
+// 假设经期持续 5 天，lastDate 是经期最后一天
+function getPeriodPhase(lastDate, cycleDays) {
+  // lastDate 是经期结束日，月经期倒推 5 天 = lastDate - 4 到 lastDate
+  const last = new Date(lastDate);
+  const today = new Date();
+  const daysSince = getDaysDiff(last, today);
+
+  if (daysSince < 0) return { name: '黄体期', emoji: '🌖', key: 'luteal' };
+  if (daysSince <= 1) return { name: '月经期', emoji: '🌑', key: 'period' };
+  if (daysSince <= 9) return { name: '卵泡期', emoji: '🌒', key: 'follicular' };
+  if (daysSince <= 13) return { name: '排卵期', emoji: '🌕', key: 'ovulation' };
+  return { name: '黄体期', emoji: '🌖', key: 'luteal' };
+}
+
+</script>
+<script>
+// ===== 全局状态 =====
+const STATE = {
+  currentPage: 'overview',
+  currentDate: '2026-07-31',
+  // 用户信息（体重单位：斤；体脂率：%；目标 98 斤 / 两个半月达成）
+  user: { name: '小雯', age: 19, height: 163, weight: 113, target: 98, bodyFat: 25, startDate: '2026-7.31', deadline: '2026-10-15' },
+  // 今日训练类型：rest 非运动日 / cardio 有氧爬坡日 / strength 力量+有氧日
+  trainingType: 'rest',
+  // 经期
+  period: { lastDate: '2026-07-27', cycle: 30 },
+  // 体重记录（从最新→减脂启动日）
+  weights: [
+    { date: '2026-07-31', jin: 113.0 },
+    { date: '2026-07-30', jin: 113.4 },
+    { date: '2026-07-29', jin: 113.6 },
+    { date: '2026-07-28', jin: 113.8 },
+    { date: '2026-07-27', jin: 114.0 },
+  ],
+  // 饮水打卡
+  water: 0,
+  // 今日饮食
+  meals: { breakfast: [], snack1: [], lunch: [], snack2: [], dinner: [] },
+  // 当前添加食物的餐次
+  addingMeal: null,
+  // 今日任务清单（可编辑）
+  todos: [
+    { time: '全天', task: '喝够 2000ml 水（17:00 前喝完）', tip: '饭前一杯水，17 点后禁水防水肿', done: false },
+    { time: '全天', task: '步数 6000+', tip: '上课 + 课间走动，凑够数', done: false },
+    { time: '7:30 或 17:00', task: '运动 30–45 分钟（健身房/帕梅拉）', tip: '早起 7:30 或 傍晚 17:00 二选一', done: false },
+    { time: '09:00', task: '早餐：全蛋白', tip: '2 个鸡蛋+1 杯奶+1 根玉米/全麦面包', done: false },
+    { time: '11:50–12:30', task: '午餐：蔬菜+蛋白+碳水', tip: '200g 蔬菜+200g 瘦肉+100g 粗碳水', done: false },
+    { time: '18:00 前', task: '晚餐：蛋白+蔬菜，7 分饱', tip: '食堂打 1 荤 2 素，少油少盐', done: false },
+    { time: '23:00 前', task: '入睡', tip: '睡不够更容易胖', done: false },
+  ],
+};
+
+// ===== 页面切换 =====
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', e => {
+    e.preventDefault();
+    const page = item.dataset.page;
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    item.classList.add('active');
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    const target = document.getElementById('page-' + page);
+    if (target) target.classList.add('active');
+    STATE.currentPage = page;
+    document.querySelector('.content').scrollTop = 0;
+  });
+});
+
+// ===== 饮水打卡 =====
+function initWaterGrid() {
+  const grid = document.getElementById('waterGrid');
+  for (let i = 1; i <= 10; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'water-cell';
+    cell.innerHTML = `<div class="drop">💧</div><div class="num">${i}</div>`;
+    cell.addEventListener('click', () => {
+      cell.classList.toggle('done');
+      updateWaterCount();
+    });
+    grid.appendChild(cell);
+  }
+}
+
+function updateWaterCount() {
+  STATE.water = document.querySelectorAll('.water-cell.done').length;
+}
+
+// ===== 食物卡路里库渲染 =====
+function initFoodLibrary() {
+  const tabs = document.getElementById('foodTabs');
+  const grid = document.getElementById('foodGrid');
+  const categories = Object.keys(FOOD_DATA);
+  let activeCat = categories[0];
+
+  categories.forEach(cat => {
+    const tab = document.createElement('div');
+    tab.className = 'food-tab' + (cat === activeCat ? ' active' : '');
+    tab.textContent = cat;
+    tab.addEventListener('click', () => {
+      activeCat = cat;
+      document.querySelectorAll('.food-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      renderFoods();
+    });
+    tabs.appendChild(tab);
+  });
+
+  const search = document.getElementById('foodSearch');
+  search.addEventListener('input', renderFoods);
+
+  function renderFoods() {
+    const kw = search.value.trim();
+    const items = FOOD_DATA[activeCat].filter(f => !kw || f.name.includes(kw));
+    grid.innerHTML = items.map(f => `
+      <div class="food-item" data-name="${f.name}" data-kcal="${f.kcal}">
+        <span class="fn">${f.name}</span>
+        <span class="fk">${f.kcal}kcal</span>
+      </div>
+    `).join('');
+  }
+  renderFoods();
+}
+
+// ===== 弹窗：选择食物并添加到餐次 =====
+function initFoodModal() {
+  const modal = document.getElementById('foodModal');
+  const modalClose = document.getElementById('modalClose');
+  const modalTabs = document.getElementById('modalTabs');
+  const modalSearch = document.getElementById('modalSearch');
+  const modalFoodList = document.getElementById('modalFoodList');
+
+  const categories = Object.keys(FOOD_DATA);
+  let activeCat = categories[0];
+
+  categories.forEach(cat => {
+    const tab = document.createElement('div');
+    tab.className = 'food-tab' + (cat === activeCat ? ' active' : '');
+    tab.textContent = cat;
+    tab.addEventListener('click', () => {
+      activeCat = cat;
+      modalTabs.querySelectorAll('.food-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      renderModalFoods();
+    });
+    modalTabs.appendChild(tab);
+  });
+
+  modalSearch.addEventListener('input', renderModalFoods);
+
+  function renderModalFoods() {
+    const kw = modalSearch.value.trim();
+    const items = FOOD_DATA[activeCat].filter(f => !kw || f.name.includes(kw));
+    modalFoodList.innerHTML = items.map(f => `
+      <div class="food-item" data-name="${f.name}" data-kcal="${f.kcal}">
+        <span class="fn">${f.name}</span>
+        <span class="fk">${f.kcal}kcal</span>
+      </div>
+    `).join('');
+  }
+  renderModalFoods();
+
+  // 点击食物添加到当前餐次
+  modalFoodList.addEventListener('click', e => {
+    const item = e.target.closest('.food-item');
+    if (!item || !STATE.addingMeal) return;
+    const food = { name: item.dataset.name, kcal: parseInt(item.dataset.kcal) };
+    STATE.meals[STATE.addingMeal].push(food);
+    renderMeals();
+    modal.classList.remove('show');
+    STATE.addingMeal = null;
+  });
+
+  // 打开弹窗
+  document.querySelectorAll('.add-btn[data-meal]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      STATE.addingMeal = btn.dataset.meal;
+      modal.classList.add('show');
+    });
+  });
+
+  modalClose.addEventListener('click', () => {
+    modal.classList.remove('show');
+    STATE.addingMeal = null;
+  });
+  modal.addEventListener('click', e => {
+    if (e.target === modal) {
+      modal.classList.remove('show');
+      STATE.addingMeal = null;
+    }
+  });
+}
+
+// ===== 渲染餐次 =====
+function renderMeals() {
+  const meals = ['breakfast', 'snack1', 'lunch', 'snack2', 'dinner'];
+  let totalKcal = 0;
+  meals.forEach(meal => {
+    const container = document.getElementById('food-' + meal);
+    const kcalEl = document.getElementById('kcal-' + meal);
+    const items = STATE.meals[meal];
+    let mealKcal = 0;
+    container.innerHTML = items.map((f, i) => {
+      mealKcal += f.kcal;
+      return `<div class="food-tag">
+        <span class="ft-name">${f.name}</span>
+        <span class="ft-kcal">${f.kcal}kcal</span>
+        <span class="ft-del" data-meal="${meal}" data-idx="${i}">×</span>
+      </div>`;
+    }).join('');
+    kcalEl.textContent = mealKcal + 'kcal';
+    totalKcal += mealKcal;
+  });
+  document.getElementById('kcalIn').textContent = totalKcal;
+  const recommended = parseInt(document.querySelector('.kcal.pink .kv-num').textContent);
+  document.getElementById('kcalLeft').textContent = Math.max(0, recommended - totalKcal);
+  const pct = Math.min(100, Math.round((totalKcal / recommended) * 100));
+  document.getElementById('kcalBar').style.width = pct + '%';
+}
+
+// 删除食物
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('ft-del')) {
+    const meal = e.target.dataset.meal;
+    const idx = parseInt(e.target.dataset.idx);
+    STATE.meals[meal].splice(idx, 1);
+    renderMeals();
+  }
+});
+
+// ===== 体重图表 =====
+function initWeightChart() {
+  const canvas = document.getElementById('weightChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  let rect = canvas.getBoundingClientRect();
+  if (rect.width === 0) {
+    // 还没显示的页面，强制宽度
+    rect = { width: 380 };
+  }
+  canvas.width = rect.width * dpr;
+  canvas.height = 240 * dpr;
+  canvas.style.height = '240px';
+  canvas.style.width = '100%';
+  ctx.scale(dpr, dpr);
+
+  const w = rect.width, h = 240;
+  const data = STATE.weights.slice().sort((a, b) => new Date(a.date) - new Date(b.date));
+  if (data.length === 0) return;
+
+  const padding = { top: 20, right: 20, bottom: 30, left: 40 };
+  const chartW = w - padding.left - padding.right;
+  const chartH = h - padding.top - padding.bottom;
+
+  const weights = data.map(d => d.jin);
+  const minW = 90;  // 目标附近
+  const maxW = Math.max(...weights) + 2;
+  const range = maxW - minW || 10;
+
+  const getX = i => padding.left + (data.length === 1 ? chartW / 2 : (i / (data.length - 1)) * chartW);
+  const getY = v => padding.top + (1 - (v - minW) / range) * chartH;
+
+  // 网格
+  ctx.strokeStyle = '#fdeaf0';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 5; i++) {
+    const y = padding.top + (i / 5) * chartH;
+    ctx.beginPath();
+    ctx.moveTo(padding.left, y);
+    ctx.lineTo(w - padding.right, y);
+    ctx.stroke();
+  }
+
+  // 目标线
+  const targetY = getY(95);
+  ctx.strokeStyle = '#ff6090';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.moveTo(padding.left, targetY);
+  ctx.lineTo(w - padding.right, targetY);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#ff6090';
+  ctx.font = '10px sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText('目标 95斤', w - padding.right, targetY - 4);
+
+  // Y 轴标签
+  ctx.fillStyle = '#999';
+  ctx.font = '10px sans-serif';
+  ctx.textAlign = 'right';
+  for (let i = 0; i <= 5; i++) {
+    const v = maxW - (i / 5) * range;
+    const y = padding.top + (i / 5) * chartH;
+    ctx.fillText(v.toFixed(0), padding.left - 6, y + 3);
+  }
+
+  // 折线
+  ctx.strokeStyle = '#ff85a2';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  data.forEach((d, i) => {
+    const x = getX(i);
+    const y = getY(d.jin);
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  // 填充
+  const lastX = getX(data.length - 1);
+  const grad = ctx.createLinearGradient(0, padding.top, 0, h - padding.bottom);
+  grad.addColorStop(0, 'rgba(255, 133, 162, 0.3)');
+  grad.addColorStop(1, 'rgba(255, 133, 162, 0)');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(padding.left, h - padding.bottom);
+  data.forEach((d, i) => {
+    ctx.lineTo(getX(i), getY(d.jin));
+  });
+  ctx.lineTo(lastX, h - padding.bottom);
+  ctx.closePath();
+  ctx.fill();
+
+  // 数据点
+  data.forEach((d, i) => {
+    const x = getX(i);
+    const y = getY(d.jin);
+    ctx.fillStyle = '#fff';
+    ctx.strokeStyle = '#ff6090';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(x, y, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  });
+
+  // X 轴日期
+  ctx.fillStyle = '#999';
+  ctx.textAlign = 'center';
+  data.forEach((d, i) => {
+    const x = getX(i);
+    const date = d.date.substring(5);
+    if (data.length <= 10 || i % 2 === 0) {
+      ctx.fillText(date, x, h - padding.bottom + 16);
+    }
+  });
+}
+
+// 渲染体重表格
+function renderWeightTable() {
+  const tbody = document.querySelector('#weightTable tbody');
+  const sorted = [...STATE.weights].sort((a, b) => new Date(b.date) - new Date(a.date));
+  tbody.innerHTML = sorted.map((d, i) => {
+    const prev = sorted[i + 1];
+    let delta = '—', deltaClass = 'delta-flat';
+    if (prev) {
+      const diff = (d.jin - prev.jin).toFixed(1);
+      if (diff < 0) { delta = `⬇ ${Math.abs(diff)} 斤`; deltaClass = 'delta-down'; }
+      else if (diff > 0) { delta = `⬆ ${diff} 斤`; deltaClass = 'delta-up'; }
+      else { delta = '无变化'; deltaClass = 'delta-flat'; }
+    } else {
+      delta = '起始';
+    }
+    const kg = (d.jin / 2).toFixed(1);
+    return `<tr>
+      <td>${d.date}</td>
+      <td><span class="kg">${kg}</span></td>
+      <td>${d.jin}</td>
+      <td class="${deltaClass}">${delta}</td>
+    </tr>`;
+  }).join('');
+}
+
+// 添加体重
+function initWeightAdd() {
+  const dateInput = document.getElementById('wDate');
+  const valueInput = document.getElementById('wValue');
+  const btn = document.getElementById('addWeightBtn');
+  dateInput.value = STATE.currentDate;
+  btn.addEventListener('click', () => {
+    const date = dateInput.value;
+    const jin = parseFloat(valueInput.value);
+    if (!date || isNaN(jin) || jin <= 0) {
+      alert('请填写日期和有效体重');
+      return;
+    }
+    // 替换已存在日期
+    const idx = STATE.weights.findIndex(w => w.date === date);
+    if (idx >= 0) STATE.weights[idx].jin = jin;
+    else STATE.weights.push({ date, jin });
+    STATE.weights.sort((a, b) => new Date(a.date) - new Date(b.date));
+    valueInput.value = '';
+    initWeightChart();
+    renderWeightTable();
+    updateHeroWeight();
+  });
+}
+
+function updateHeroWeight() {
+  const latest = [...STATE.weights].sort((a, b) => new Date(b.date) - new Date(a.date))[0];
+  if (latest) {
+    document.querySelector('.hero-weight-main .big-weight').textContent = latest.jin;
+  }
+}
+
+// ===== 经期预测 =====
+function initPeriodPrediction() {
+  const lastDate = new Date(STATE.period.lastDate);
+  const today = new Date(STATE.currentDate);
+  const daysSince = Math.round((today - lastDate) / (1000 * 60 * 60 * 24));
+  const nextDate = new Date(lastDate.getTime() + STATE.period.cycle * 24 * 60 * 60 * 1000);
+  const daysToNext = Math.round((nextDate - today) / (1000 * 60 * 60 * 24));
+
+  // 在总览页更新显示
+  const phase = getPeriodPhase(STATE.period.lastDate, STATE.period.cycle);
+  const pillEl = document.querySelector('.kv .pill.pink');
+  if (pillEl) pillEl.textContent = `${phase.emoji}${phase.name}（${phase.key === 'follicular' ? '黄金减脂期' : '正常'}）`;
+}
+
+// ===== 激励语切换 =====
+function initQuote() {
+  const quotes = [
+    '你今天做的每一件小事，都在塑造明天的你。',
+    '不积跬步无以至千里，不积小流无以成江海。',
+    '想吃和想吃瘦的欲望同时存在，能赢的只有那个坚持的。',
+    '今天少吃一口，明天腰围少一寸。',
+    '把注意力放回自己身上，比谁瘦都比不上比昨天的自己瘦。',
+    '自律给你自由，偷懒给你后悔。',
+    '坚持 21 天，习惯会替你减肥。',
+    '身体不会辜负每一份努力，时间会给出答案。',
+    '学如逆水行舟，减脂亦然。',
+    '今日不努力，明日泪两行。',
+  ];
+  const el = document.getElementById('dailyQuote');
+  const btn = document.getElementById('newQuoteBtn');
+  let i = Math.floor(Math.random() * quotes.length);
+  el.textContent = quotes[i];
+  btn.addEventListener('click', () => {
+    i = (i + 1) % quotes.length;
+    el.textContent = quotes[i];
+  });
+}
+
+// ===== 学习任务添加 =====
+function initStudyAdd() {
+  const btn = document.getElementById('addStudyBtn');
+  const timeInput = document.getElementById('newStudyTime');
+  const taskInput = document.getElementById('newStudyTask');
+  const list = document.getElementById('studyList');
+  btn.addEventListener('click', () => {
+    const time = timeInput.value.trim();
+    const task = taskInput.value.trim();
+    if (!time || !task) {
+      alert('请填写时间和任务');
+      return;
+    }
+    const li = document.createElement('li');
+    li.innerHTML = `<label><input type="checkbox"><span class="box blue"></span><div><div class="t1"><b>${time}</b> ${task}</div><div class="t2 quote">「加油，又近一步」</div></div></label>`;
+    list.appendChild(li);
+    timeInput.value = '';
+    taskInput.value = '';
+    // 绑定新 checkbox
+    li.querySelector('input').addEventListener('change', () => {});
+  });
+}
+
+// ===== 今日任务添加 =====
+function initTodoAdd() {
+  const btn = document.getElementById('addTodoBtn');
+  if (!btn) return;
+  const timeInput = document.getElementById('newTodoTime');
+  const taskInput = document.getElementById('newTodoTask');
+  btn.addEventListener('click', () => {
+    const time = timeInput.value.trim() || '全天';
+    const task = taskInput.value.trim();
+    if (!task) {
+      alert('请填写任务内容');
+      return;
+    }
+    STATE.todos.push({ time, task, tip: '点击 ✏️ 可编辑', done: false });
+    timeInput.value = '';
+    taskInput.value = '';
+    renderTodos();
+  });
+}
+
+// ===== 今日任务清单（可编辑）=====
+function renderTodos() {
+  const list = document.getElementById('todoList');
+  if (!list) return;
+  list.innerHTML = STATE.todos.map((t, i) => `
+    <li class="todo-editable" data-idx="${i}">
+      <label>
+        <input type="checkbox" ${t.done ? 'checked' : ''}>
+        <span class="box"></span>
+        <div class="todo-content">
+          <div class="t1"><span class="todo-time">${t.time}</span> ${t.task}</div>
+          <div class="t2">${t.tip}</div>
+        </div>
+      </label>
+      <div class="todo-actions">
+        <button class="todo-edit" data-idx="${i}">✏️</button>
+        <button class="todo-del" data-idx="${i}">🗑</button>
+      </div>
+    </li>
+  `).join('');
+
+  // 绑定勾选
+  list.querySelectorAll('input[type="checkbox"]').forEach((cb, i) => {
+    cb.addEventListener('change', () => {
+      STATE.todos[i].done = cb.checked;
+      updateTodoCount();
+    });
+  });
+  // 绑定删除
+  list.querySelectorAll('.todo-del').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const idx = parseInt(btn.dataset.idx);
+      STATE.todos.splice(idx, 1);
+      renderTodos();
+    });
+  });
+  // 绑定编辑
+  list.querySelectorAll('.todo-edit').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const idx = parseInt(btn.dataset.idx);
+      const t = STATE.todos[idx];
+      const newTime = prompt('时间（可改）', t.time);
+      if (newTime === null) return;
+      const newTask = prompt('任务内容', t.task);
+      if (newTask === null) return;
+      const newTip = prompt('备注提示', t.tip);
+      if (newTip === null) return;
+      STATE.todos[idx] = { time: newTime, task: newTask, tip: newTip, done: t.done };
+      renderTodos();
+    });
+  });
+  updateTodoCount();
+}
+
+function updateTodoCount() {
+  const total = STATE.todos.length;
+  const done = STATE.todos.filter(t => t.done).length;
+  const el = document.getElementById('doneCount');
+  if (el) el.textContent = done;
+  const pill = document.querySelector('.counter-pill');
+  if (pill) pill.innerHTML = `<span id="doneCount">${done}</span>/${total} 完成`;
+}
+
+// ===== 训练日类型切换 + 热量重算 =====
+function renderTrainingTypes() {
+  const container = document.getElementById('trainingTypeSelector');
+  if (!container) return;
+  container.innerHTML = TRAINING_TYPES.map(t => `
+    <div class="training-type-card ${STATE.trainingType === t.key ? 'active' : ''}" data-key="${t.key}">
+      <div class="tt-label">${t.label}</div>
+      <div class="tt-desc">${t.desc}</div>
+      <div class="tt-kcal">${calcRecommendedKcal(STATE.user.weight / 2, STATE.user.height, STATE.user.age, t.key)} 大卡</div>
+    </div>
+  `).join('');
+  container.querySelectorAll('.training-type-card').forEach(card => {
+    card.addEventListener('click', () => {
+      STATE.trainingType = card.dataset.key;
+      renderTrainingTypes();
+      updateRecommendedKcal();
+    });
+  });
+}
+
+function updateRecommendedKcal() {
+  const recommended = calcRecommendedKcal(STATE.user.weight / 2, STATE.user.height, STATE.user.age, STATE.trainingType);
+  const el = document.querySelector('.kcal.pink .kv-num');
+  if (el) el.textContent = recommended;
+  const leftEl = document.getElementById('kcalLeft');
+  if (leftEl) leftEl.textContent = recommended;
+  // 重算进度条
+  renderMeals();
+}
+
+// ===== 初始化 =====
+function init() {
+  // 设置今日日期
+  document.getElementById('todayDate').textContent = STATE.currentDate;
+  document.getElementById('studyDate').textContent = STATE.currentDate;
+  document.getElementById('wDate').value = STATE.currentDate;
+
+  // 渲染训练日类型选择器
+  renderTrainingTypes();
+  // 顶部推荐摄入（按当前训练日类型）
+  updateRecommendedKcal();
+
+  renderTodos();
+  initWaterGrid();
+  initFoodLibrary();
+  initFoodModal();
+  initWeightChart();
+  renderWeightTable();
+  initWeightAdd();
+  initPeriodPrediction();
+  initQuote();
+  initStudyAdd();
+  initTodoAdd();
+  renderMeals();
+
+  // Hash 路由：#diet 直接打开对应页
+  const hash = location.hash.replace('#', '');
+  if (hash) {
+    const item = document.querySelector(`[data-page="${hash}"]`);
+    if (item) item.click();
+  }
+
+  // FAB
+  document.querySelector('.fab').addEventListener('click', () => {
+    alert('点选左侧类目切换页面');
+  });
+}
+
+init();
+
+</script>
+</body>
+</html>
