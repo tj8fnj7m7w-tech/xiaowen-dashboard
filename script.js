@@ -23,7 +23,7 @@ const STATE = {
   meals: { breakfast: [], snack1: [], lunch: [], snack2: [], dinner: [] },
   // 当前添加食物的餐次
   addingMeal: null,
-  // 今日任务清单（可编辑）
+  // 今日���务清单（可编辑）
   todos: [
     { time: '全天', task: '喝够 2000ml 水（17:00 前喝完）', tip: '饭前一杯水，17 点后禁水防水肿', done: false },
     { time: '全天', task: '步数 6000+', tip: '上课 + 课间走动，凑够数', done: false },
@@ -32,6 +32,13 @@ const STATE = {
     { time: '11:50–12:30', task: '午餐：蔬菜+蛋白+碳水', tip: '200g 蔬菜+200g 瘦肉+100g 粗碳水', done: false },
     { time: '18:00 前', task: '晚餐：蛋白+蔬菜，7 分饱', tip: '食堂打 1 荤 2 素，少油少盐', done: false },
     { time: '23:00 前', task: '入睡', tip: '睡不够更容易胖', done: false },
+  ],
+  // 学习任务清单（可编辑 + 持久化）
+  studyTodos: [
+    { time: '08:00–08:30', task: '背英语单词 50 个', tip: '语言是工具，越早掌握越自由', done: false },
+    { time: '14:00–16:00', task: '高数刷题（极限与连续）', tip: '不积跬步无以至千里', done: false },
+    { time: '19:30–21:00', task: '英语阅读 2 篇', tip: '读不懂的句子拆三遍，单词本会感谢你', done: false },
+    { time: '21:30–22:00', task: '复盘今日所学', tip: '今日事今日毕，明日自会有惊喜', done: false },
   ],
 };
 
@@ -50,6 +57,7 @@ function loadState() {
       if (data.water !== undefined) STATE.water = data.water;
       if (data.meals) STATE.meals = data.meals;
       if (data.todos) STATE.todos = data.todos;
+      if (data.studyTodos) STATE.studyTodos = data.studyTodos;
       if (data.waterCells) STATE.waterCells = data.waterCells; // 记录哪些水杯已打卡
       console.log('[工作台] 已加载本地数据');
     }
@@ -67,6 +75,7 @@ function saveState() {
       water: STATE.water,
       meals: STATE.meals,
       todos: STATE.todos,
+      studyTodos: STATE.studyTodos,
       waterCells: Array.from(document.querySelectorAll('.water-cell.done')).map(c => parseInt(c.querySelector('.num').textContent) - 1),
       savedAt: new Date().toISOString(),
     };
@@ -480,12 +489,69 @@ function initQuote() {
   });
 }
 
+// ===== 学习任务清单（可编辑 + 持久化）=====
+function renderStudyTodos() {
+  const list = document.getElementById('studyList');
+  if (!list) return;
+  list.innerHTML = STATE.studyTodos.map((t, i) => `
+    <li class="todo-editable" data-idx="${i}">
+      <label>
+        <input type="checkbox" ${t.done ? 'checked' : ''}>
+        <span class="box blue"></span>
+        <div class="todo-content">
+          <div class="t1"><b>${t.time}</b> ${t.task}</div>
+          <div class="t2 quote">「${t.tip}」</div>
+        </div>
+      </label>
+      <div class="todo-actions">
+        <button class="todo-edit" data-idx="${i}">✏️</button>
+        <button class="todo-del" data-idx="${i}">🗑</button>
+      </div>
+    </li>
+  `).join('');
+
+  // 绑定勾选
+  list.querySelectorAll('input[type="checkbox"]').forEach((cb, i) => {
+    cb.addEventListener('change', () => {
+      STATE.studyTodos[i].done = cb.checked;
+      autoSave();
+    });
+  });
+  // 绑定删除
+  list.querySelectorAll('.todo-del').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const idx = parseInt(btn.dataset.idx);
+      STATE.studyTodos.splice(idx, 1);
+      renderStudyTodos();
+      autoSave();
+    });
+  });
+  // 绑定编辑
+  list.querySelectorAll('.todo-edit').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const idx = parseInt(btn.dataset.idx);
+      const t = STATE.studyTodos[idx];
+      const newTime = prompt('时间（可改）', t.time);
+      if (newTime === null) return;
+      const newTask = prompt('学习任务', t.task);
+      if (newTask === null) return;
+      const newTip = prompt('激励语', t.tip);
+      if (newTip === null) return;
+      STATE.studyTodos[idx] = { time: newTime.trim(), task: newTask.trim(), tip: newTip.trim(), done: t.done };
+      renderStudyTodos();
+      autoSave();
+    });
+  });
+}
+
 // ===== 学习任务添加 =====
 function initStudyAdd() {
   const btn = document.getElementById('addStudyBtn');
+  if (!btn) return;
   const timeInput = document.getElementById('newStudyTime');
   const taskInput = document.getElementById('newStudyTask');
-  const list = document.getElementById('studyList');
   btn.addEventListener('click', () => {
     const time = timeInput.value.trim();
     const task = taskInput.value.trim();
@@ -493,13 +559,11 @@ function initStudyAdd() {
       alert('请填写时间和任务');
       return;
     }
-    const li = document.createElement('li');
-    li.innerHTML = `<label><input type="checkbox"><span class="box blue"></span><div><div class="t1"><b>${time}</b> ${task}</div><div class="t2 quote">「加油，又近一步」</div></div></label>`;
-    list.appendChild(li);
+    STATE.studyTodos.push({ time, task, tip: '加油，又近一步', done: false });
     timeInput.value = '';
     taskInput.value = '';
-    // 绑定新 checkbox
-    li.querySelector('input').addEventListener('change', () => {});
+    renderStudyTodos();
+    autoSave();
   });
 }
 
@@ -653,6 +717,7 @@ function init() {
   initWeightAdd();
   initPeriodPrediction();
   initQuote();
+  renderStudyTodos();
   initStudyAdd();
   initTodoAdd();
   renderMeals();
